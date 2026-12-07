@@ -29,32 +29,6 @@ Credentials in the configurations below are read from environment variables usin
 
 Follow the steps below to configure it for your environment.
 
-### Aerospike
-
-To monitor Aerospike, enable `aerospike` receiver in **Otel-Collector** `config.yaml` file.
-
-```yaml
-receivers:
-  aerospike:
-    endpoint: "<aerospike_endpoint>:3000"
-    collect_cluster_metrics: true
-    collection_interval: 60s
-    # username: "${env:AEROSPIKE_USERNAME}"
-    # password: "${env:AEROSPIKE_PASSWORD}"
-    # tls
-
-service:
-  pipelines:
-    metrics:
-      receivers:
-        # Individual infra monitoring agents can be disabled
-        # by commenting them out here.
-        - aerospike
-      ....
-```
-
-For more configuration, refer [**Aerospike**](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/aerospikereceiver)
-
 ### Apache Web Server
 
 To monitor Apache Web Server enable `apache` receiver in **Otel-Collector** `config.yaml` file.
