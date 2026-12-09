@@ -24,6 +24,7 @@ Telemetry with an unregistered key goes to the default account (account 1).
 | New Relic Browser agent               | `licenseKey` in `NREUM.info`        | `licenseKey:"NRJS-123456789abcdef0123"`                        |
 | New Relic Lambda extension            | `X-License-Key`                     | `X-License-Key: ABC4567890ABC4567890ABC4567890ABC4567890`      |
 | Datadog Agent                         | `DD_API_KEY`                        | `DD_API_KEY=<your_datadog_key>`                                |
+| Datadog Browser SDK                   | `clientToken` in `init`             | `clientToken: "<account_key>"`                                 |
 | Elastic APM agents                    | `secret_token` or API key           | `ELASTIC_APM_SECRET_TOKEN=<secret_token>`                      |
 | AWS Data Firehose                     | `X-Amz-Firehose-Access-Key` header  | `X-Amz-Firehose-Access-Key: <value>`                           |
 | OpenTelemetry (traces, metrics, logs) | `x-cube-token` exporter header      | `OTEL_EXPORTER_OTLP_TRACES_HEADERS=x-cube-token=<account_key>` |

@@ -455,6 +455,10 @@ cluster.allow-insecure-advertise=false
 # Replication factor for the ingested data. Default is size_of_cluster/2 + 1
 cluster.replication-factor=
 
+# Comma separated list of origins allowed to send Datadog browser SDK data.
+# Examples: "https://www.example.com", "*"
+collector.browser.cors.origins=*
+
 # Elastic APM server URL to forward requests to when forwarding is enabled.
 # Example: https://apm-server.example.com:8200
 collector.elastic.server-url=
