@@ -30,8 +30,6 @@ A device gets these settings only when its agent connects to CubeAPM: when the a
 
 Recordings show in **Mobile → Session Replay**. Click one to play it.
 
-![The Session Replay tab: a list of recorded sessions with the user, start time, length, errors, app version, device and OS of each](/img/mobile/session-replay-list.png)
-
 A crash, ANR or handled exception whose session was recorded links to it from its **Event trail**. An ANR has no link if `setUserId()` changed the user after the app started, because the Android agent then reports the ANR under the earlier session.
 
 The agents upload a recording about once a minute. The last part of a crashed session is uploaded the next time the app is launched.

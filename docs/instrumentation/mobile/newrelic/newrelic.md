@@ -55,7 +55,7 @@ The app's data shows in these tabs of the **Mobile** section:
 | Tab | What it shows |
 | --- | --- |
 | Overview | Installs, users, crash-free users, interaction time, app launches, crash and ANR rates, HTTP error rate and response time, and the most frequent crashes and request errors |
-| Geography, Active Users | Users and sessions by country, region and city, and daily, weekly and monthly active users. See [Geography](./geography.md) and [Active users](./active-users.md) |
+| Geography, Active Users | Users and sessions by country, region and city, and daily, weekly and monthly active users. Location needs an IP database. See [Geolocation](./geography.md) |
 | HTTP requests | Requests per minute, average response time and error rate of each domain the app calls |
 | Errors | Crashes, JS errors (React Native), request errors (HTTP errors and network failures) and handled exceptions, grouped, with the number of users affected |
 | ANRs | ANR (App Not Responding) rate and the ANRs, with thread dumps. Android 11 and later only |
@@ -111,7 +111,7 @@ No configuration is needed to receive mobile data. These [parameters](/configure
 | Parameter | Default | Effect |
 | --- | --- | --- |
 | `mobile.nr.forwarder.enable` | `false` | Also forwards the mobile data to New Relic. See [Forwarding to New Relic](#forwarding-to-new-relic) |
-| `logs.retention` | `24h` | How long sessions, crashes, ANRs and other mobile events are kept |
+| `logs.retention` | `24h` | How long sessions, crashes, ANRs and other mobile events are kept. Counts of weekly and monthly users need `720h` |
 | `traces.retention` | `168h` | How long the app's HTTP request spans and request errors are kept |
 | `metrics.retention` | `720h` | How long launches, response times and error rates are kept |
 | `collector.sampling.disable` | `false` | Request spans are sampled by default, so the counts of request errors can be lower than the actual numbers. Set to `true` to keep all spans, which also adds a table of paths to **HTTP requests**. This applies to all traces, not only mobile |

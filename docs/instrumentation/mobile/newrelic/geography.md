@@ -1,15 +1,11 @@
 ---
 id: geography
-title: "Geography"
+title: "Geolocation"
 slug: /instrumentation/mobile/newrelic/geography
 sidebar_position: 7
 ---
 
-**Mobile → Geography** shows users and sessions by country on a map. Click a country to see its regions and cities.
-
-![The Geography tab: a world map coloured by number of users, a table of countries, and the regions and cities of the selected country](/img/mobile/geography.png)
-
-Locations come from the device's IP address, looked up in a database file that you provide:
+CubeAPM can add the country, region and city of each user to mobile data. Locations come from the device's IP address, looked up in a database file that you provide:
 
 1.  Get a city level database in `.mmdb` format:
     - [DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite): free, no account needed.

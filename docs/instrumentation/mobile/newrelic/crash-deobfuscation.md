@@ -2,7 +2,7 @@
 id: crash-deobfuscation
 title: "Crash de-obfuscation"
 slug: /instrumentation/mobile/newrelic/crash-deobfuscation
-sidebar_position: 9
+sidebar_position: 8
 ---
 
 import Tabs from '@theme/Tabs';
