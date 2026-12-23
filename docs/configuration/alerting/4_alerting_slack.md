@@ -7,7 +7,7 @@ slug: /configure/alerting/connect-with-slack
 
 CubeAPM supports two ways to integrate Slack - **App Integration** and **Webhooks**. App Integration is the recommended way, as it is easier to use: a single token lets you choose any channel and mention people. However, it supports integration with only one Slack workspace. For integrating with multiple Slack workspaces, or if your organization does not allow the bot scopes required by the app, Webhooks can be used.
 
-## Slack App Integration
+## Integrate via Slack App
 
 To enable sending alert notifications to Slack, you need to create an app in your Slack workspace. The following steps guide you through the process:
 
@@ -82,7 +82,7 @@ To enable sending alert notifications to Slack via Webhooks, you need to create 
 1. Click on **Add New Webhook to Workspace** button at the bottom of the page.
 1. Select the channel in which you want to receive notifications, and authorize the app. To select a private channel, you must be a member of it.
 1. Look for the new entry under **Webhook URLs for Your Workspace**, and copy the URL. It starts with `https://hooks.slack.com/services/`.
-1. When creating alert in CubeAPM, select **Webhook** as receiver. Put the copied URL in **Webhook URL** and use payload as defined below.
+1. When creating an alert in CubeAPM, select **Webhook** as the receiver type. Put the copied URL in **Webhook URL** and use payload as defined below.
 
 ```
 {
@@ -117,10 +117,9 @@ To enable sending alert notifications to Slack via Webhooks, you need to create 
 }
 ```
 
-:::info
+The above payload is just an example. You can customize it as per your requirement. Here is Slack's official documentation for [sending messages using incoming webhooks](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/). Also see [Webhook for alerting](./99_alerting_webhook.md) for more examples of template variables.
 
+:::info
 - Each webhook URL sends to a single channel. To send alerts to more channels, add a webhook for each of them.
 - The channel, name and icon come from the Slack app, and can't be changed in the payload.
-- Anyone who has the webhook URL can post to the channel, so keep it secret.
-
 :::
