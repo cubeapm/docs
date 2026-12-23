@@ -44,7 +44,7 @@ The agents upload a recording about once a minute. The last part of a crashed se
 
 The recommended versions are the first ones that New Relic released session replay in for general use. Check [New Relic's requirements](https://docs.newrelic.com/docs/mobile-monitoring/mobile-monitoring-ui/mobile-session-replay/set-up-session-replay/) for the version you use. Jetpack Compose screens need Android agent 7.6.12 or later. SwiftUI screens need iOS 16 or later.
 
-Flutter apps are not recorded, because New Relic's agents do not support session replay for Flutter yet.
+Flutter screens are not captured, because New Relic's agents do not support session replay for Flutter yet. Leave both rates at 0 for Flutter apps. Otherwise, blank recordings are stored.
 
 ## Masking
 
