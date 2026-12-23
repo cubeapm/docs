@@ -58,6 +58,7 @@ The app's data shows in these tabs of the **Mobile** section:
 | HTTP requests | Requests per minute, average response time and error rate of each domain the app calls |
 | Errors | Crashes, JS errors (React Native), request errors (HTTP errors and network failures) and handled exceptions, grouped, with the number of users affected |
 | ANRs | ANR (App Not Responding) rate and the ANRs, with thread dumps. Android 11 and later only |
+| Session Replay | Recordings of sessions. Off by default. See [Session replay](./session-replay.md) |
 | Versions | User adoption, crash-free users and other metrics of each app version |
 | Devices | Launches, requests, response time, error rate and interaction time of each device model and OS version |
 
@@ -131,7 +132,6 @@ CubeAPM's mobile support is built against Android agent 7.8.6 and iOS agent 7.7.
 ## Limitations
 
 - React Native: JavaScript stack traces are shown as the agent sends them. Source maps are not applied.
-- Session replay is not available.
 - iOS: the agent does not report ANRs.
 - Crashes of release builds are shown as the agent sends them: with obfuscated names on Android (R8 or ProGuard), and with addresses on iOS.
 - Metrics recorded with `NewRelic.recordMetric()` are not stored.

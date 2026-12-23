@@ -262,6 +262,9 @@ traces.retention=168h
 # Profiles retention period. Must be at least 24h.
 profiles.retention=168h
 
+# Session replay retention period. Must be at least 24h.
+replay.retention=168h
+
 # Static files (e.g. javascript source maps) retention period
 files.retention=720h
 
