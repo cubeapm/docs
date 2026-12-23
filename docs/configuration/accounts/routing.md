@@ -13,6 +13,9 @@ CubeAPM picks the account from the credential the agent already sends (see the t
 
 Telemetry with an unregistered key goes to the default account (account 1).
 
+Mobile apps also have to be registered on the **Mobile** page. Data from apps that aren't registered is rejected.
+See [Registering an app](/instrumentation/mobile/newrelic#registering-an-app).
+
 ---
 
 ## Agent credentials {#carriers}
@@ -22,6 +25,7 @@ Telemetry with an unregistered key goes to the default account (account 1).
 | New Relic APM (all languages)         | `license_key`                       | `license_key: ABC4567890ABC4567890ABC4567890ABC4567890`        |
 | New Relic Log, Event and Metric API   | `X-License-Key` or `Api-Key` header | `Api-Key: ABC4567890ABC4567890ABC4567890ABC4567890`            |
 | New Relic Browser agent               | `licenseKey` in `NREUM.info`        | `licenseKey:"NRJS-123456789abcdef0123"`                        |
+| New Relic mobile agents               | Application token                   | `NewRelic.withApplicationToken("ABC4567890ABC4567890ABC4567890ABC4567890")` |
 | New Relic Lambda extension            | `X-License-Key`                     | `X-License-Key: ABC4567890ABC4567890ABC4567890ABC4567890`      |
 | Datadog Agent                         | `DD_API_KEY`                        | `DD_API_KEY=<your_datadog_key>`                                |
 | Elastic APM agents                    | `secret_token` or API key           | `ELASTIC_APM_SECRET_TOKEN=<secret_token>`                      |
