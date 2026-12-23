@@ -23,7 +23,7 @@ As of November 2026, New Relic has mature profiling support for Java, and _early
 
 1. Install New Relic agent
 
-   Support for profiling is built into the New Relic APM agent itself. So, the first step is to [install the New Relic Java agent](../instrumentation/newrelic/java.md).
+   Support for profiling is built into the New Relic APM agent itself. So, the first step is to [install the New Relic Java agent](../instrumentation/backend/newrelic/java.md).
 
 1. Turn on profiling in the agent
 
@@ -60,5 +60,5 @@ As of November 2026, New Relic has mature profiling support for Java, and _early
    </Tabs>
 
    :::info
-   To give profiles an environment, write the app name as `<app_name>%<env>`, for example `order-service%sandbox`. The semicolon convention from the [multi-environment setup](../instrumentation/newrelic/newrelic.md#multi-environment-setup) is not supported by the profiler, and it results in profiles getting mapped to UNSET environment. Using percent works well for all cases.
+   To give profiles an environment, write the app name as `<app_name>%<env>`, for example `order-service%sandbox`. The semicolon convention from the [multi-environment setup](../instrumentation/backend/newrelic/newrelic.md#multi-environment-setup) is not supported by the profiler, and it results in profiles getting mapped to UNSET environment. Using percent works well for all cases.
    :::

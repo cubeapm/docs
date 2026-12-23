@@ -35,7 +35,7 @@ The profile types you see depend on what the tracer collects. Most tracers colle
 
 1. Install Datadog tracer
 
-   For .NET, Go, Java, Node.js, PHP, Python, and Ruby, the profiler ships along with the tracer. So, for these languages, the first step is to [install the Datadog tracer](../instrumentation/datadog/datadog.md).
+   For .NET, Go, Java, Node.js, PHP, Python, and Ruby, the profiler ships along with the tracer. So, for these languages, the first step is to [install the Datadog tracer](../instrumentation/backend/datadog/datadog.md).
 
    For C, C++, Rust and other native code, profiling works via a separate integration as described in the next step.
 
