@@ -65,6 +65,8 @@ Use the **Version** filter to narrow every tab to one app version.
 
 To group request URLs that contain ids, e.g., `/users/123` and `/users/456`, add a pattern in **Mobile → Settings → Path Patterns**.
 
+The agents can also send the app's logs. See [Logs](./logs.md).
+
 HTTP requests from the app are also stored as spans. If your backend is instrumented and sends data to CubeAPM, a request from the app and the work it caused in the backend show in one trace.
 
 The agents send data once a minute. Some data takes longer:
@@ -103,7 +105,6 @@ CubeAPM's mobile support is built against Android agent 7.8.6 and iOS agent 7.7.
 
 ## Limitations
 
-- Agent logs are not collected, unless forwarding is on and they are turned on for the app in New Relic.
 - React Native: JavaScript stack traces are shown as the agent sends them. Source maps are not applied.
 - Session replay is not available.
 - iOS: the agent does not report ANRs.
