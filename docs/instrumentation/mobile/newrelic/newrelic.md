@@ -65,6 +65,8 @@ The app's data shows in these tabs of the **Mobile** section:
 
 Use the **Version** filter to narrow every tab to one app version.
 
+To see original names and line numbers in crashes of release builds, upload the build's symbol file. See [Crash de-obfuscation](./crash-deobfuscation.md).
+
 To group request URLs that contain ids, e.g., `/users/123` and `/users/456`, add a pattern in **Mobile → Settings → Path Patterns**.
 
 The agents can also send the app's logs. See [Logs](#logs).
@@ -134,7 +136,6 @@ CubeAPM's mobile support is built against Android agent 7.8.6 and iOS agent 7.7.
 
 - React Native: JavaScript stack traces are shown as the agent sends them. Source maps are not applied.
 - iOS: the agent does not report ANRs.
-- Crashes of release builds are shown as the agent sends them: with obfuscated names on Android (R8 or ProGuard), and with addresses on iOS.
 - Metrics recorded with `NewRelic.recordMetric()` are not stored.
 
 ## Troubleshooting
