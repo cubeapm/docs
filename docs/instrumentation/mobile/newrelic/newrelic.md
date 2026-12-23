@@ -55,7 +55,7 @@ The app's data shows in these tabs of the **Mobile** section:
 | Tab | What it shows |
 | --- | --- |
 | Overview | Installs, users, crash-free users, interaction time, app launches, crash and ANR rates, HTTP error rate and response time, and the most frequent crashes and request errors |
-| Geography, Active Users | Users and sessions by country, region and city, and daily, weekly and monthly active users. See [Geography and active users](./geography.md) |
+| Geography, Active Users | Users and sessions by country, region and city, and daily, weekly and monthly active users. See [Geography](./geography.md) and [Active users](./active-users.md) |
 | HTTP requests | Requests per minute, average response time and error rate of each domain the app calls |
 | Errors | Crashes, JS errors (React Native), request errors (HTTP errors and network failures) and handled exceptions, grouped, with the number of users affected |
 | ANRs | ANR (App Not Responding) rate and the ANRs, with thread dumps. Android 11 and later only |

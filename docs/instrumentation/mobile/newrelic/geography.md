@@ -1,11 +1,9 @@
 ---
 id: geography
-title: "Geography and active users"
+title: "Geography"
 slug: /instrumentation/mobile/newrelic/geography
 sidebar_position: 7
 ---
-
-## Geography
 
 **Mobile → Geography** shows users and sessions by country on a map. Click a country to see its regions and cities.
 
@@ -42,25 +40,3 @@ If you have both a CDN and a load balancer, set the CDN to send `True-Client-IP`
 - Follow the license of the database. DB-IP City Lite needs attribution to DB-IP.com. MaxMind's license also needs attribution, and asks you to delete old versions of GeoLite2 within 30 days of a new one.
 - To update the database, replace the file and restart CubeAPM. If the file is missing or not valid, CubeAPM does not start.
 - Cities are approximate, more so for mobile networks and VPNs.
-
-## Active users
-
-**Mobile → Active Users** shows daily (last 24 hours), weekly (last 7 days) and monthly (last 30 days) active users, and the active users of each of the last 30 days. It does not need the IP geolocation database.
-
-![The Active Users tab: daily, weekly and monthly active users, and a bar chart of active users per day](/img/mobile/active-users.png)
-
-A user is counted by the id that the app sets with `setUserId()`, so the same user on two devices counts once. A device on which no user id was set counts as one user. Use the **Version** filter to count the users of one app version.
-
-:::info
-The counts come from logs, which CubeAPM keeps for 24 hours by default. For weekly and monthly numbers, keep them for 30 days with `logs.retention=720h`.
-:::
-
-To keep other logs for a shorter time, set `retention.config-file` to `/etc/cubeapm/retention.yml` (or any other path) and add this to the file. See [Retention](../../../logs/retention.md).
-
-```yaml
-logs:
-  express:
-    # all logs other than browser page views and mobile data
-    - streams: '{event.domain!~"mobile|browser.page_view"}'
-      retention: 24h
-```
