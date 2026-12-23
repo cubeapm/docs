@@ -226,20 +226,35 @@ To send alert notifications with a custom message format, use the generic **Webh
 1. When creating alert in CubeAPM, select **Webhook** as receiver (not **Google Chat**). Put the copied URL in **Webhook URL** and use payload as defined below.
 
 ```
-{{- $text := "" }}
-{{- if .CommonLabels.severity }}{{ $text = printf "[%s] " (.CommonLabels.severity | toUpper) }}{{ end }}
-{{- if eq .Status "firing" }}{{ $text = printf "%s[FIRING:%d]" $text (.Alerts.Firing | len) }}{{ else }}{{ $text = printf "%s[%s]" $text (.Status | toUpper) }}{{ end }}
-{{- if and .CommonLabels.env (ne .CommonLabels.env "UNSET") }}{{ $text = printf "%s %s" $text .CommonLabels.env }}{{ end }}
-{{- $text = printf "*%s %s*" $text (or .CommonAnnotations.alertname .CommonLabels.alertname) }}
-{{- range .Alerts }}
-{{- $text = printf "%s\n\n*Status:* %s" $text .Status }}
-{{- range .Labels.SortedPairs }}
-{{- $text = printf "%s\n• %s: %s" $text .Name .Value }}
-{{- end }}
-{{- end }}
-{{- $text = printf "%s\n\n<%s/alerts/%s|View in CubeAPM>" $text .ExternalURL (.GroupLabels.rule_id | urlquery) }}
 {
-  "text": {{ printf "%q" $text }}
+  "text":
+    {{- $text := "" }}
+
+    {{- if .CommonLabels.severity }}
+      {{- $text = printf "[%s] " (.CommonLabels.severity | toUpper) }}
+    {{- end }}
+
+    {{- if eq .Status "firing" }}
+      {{- $text = printf "%s[FIRING:%d]" $text (.Alerts.Firing | len) }}
+    {{- else }}
+      {{- $text = printf "%s[%s]" $text (.Status | toUpper) }}
+    {{- end }}
+
+    {{- if and .CommonLabels.env (ne .CommonLabels.env "UNSET") }}
+      {{- $text = printf "%s %s" $text .CommonLabels.env }}
+    {{- end }}
+
+    {{- $text = printf "*%s %s*" $text (or .CommonAnnotations.alertname .CommonLabels.alertname) }}
+
+    {{- range .Alerts }}
+      {{- $text = printf "%s\n\n*Status:* %s" $text .Status }}
+      {{- range .Labels.SortedPairs }}
+        {{- $text = printf "%s\n• %s: %s" $text .Name .Value }}
+      {{- end }}
+    {{- end }}
+
+    {{- $text = printf "%s\n\n<%s/alerts/%s|View in CubeAPM>" $text .ExternalURL (.GroupLabels.rule_id | urlquery) }}
+    {{ printf "%q" $text }}
 }
 ```
 

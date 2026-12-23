@@ -5,7 +5,7 @@ slug: /configure/alerting/connect-with-slack
 
 # Connect with Slack
 
-CubeAPM supports two ways to integrate Slack - **App Integration** and **Webhooks**. App Integration is the recommended way, as it is easier to use: a single token lets you choose any channel and mention people. However, it supports integration with only one Slack workspace. For integrating with multiple Slack workspaces, or if your organization does not allow the bot scopes required by the app, Webhooks should be used.
+CubeAPM supports two ways to integrate Slack - **App Integration** and **Webhooks**. App Integration is the recommended way, as it is easier to use: a single token lets you choose any channel and mention people. However, it supports integration with only one Slack workspace. For integrating with multiple Slack workspaces, or if your organization does not allow the bot scopes required by the app, Webhooks can be used.
 
 ## Slack App Integration
 
@@ -85,20 +85,35 @@ To enable sending alert notifications to Slack via Webhooks, you need to create 
 1. When creating alert in CubeAPM, select **Webhook** as receiver. Put the copied URL in **Webhook URL** and use payload as defined below.
 
 ```
-{{- $text := "" }}
-{{- if .CommonLabels.severity }}{{ $text = printf "[%s] " (.CommonLabels.severity | toUpper) }}{{ end }}
-{{- if eq .Status "firing" }}{{ $text = printf "%s[FIRING:%d]" $text (.Alerts.Firing | len) }}{{ else }}{{ $text = printf "%s[%s]" $text (.Status | toUpper) }}{{ end }}
-{{- if and .CommonLabels.env (ne .CommonLabels.env "UNSET") }}{{ $text = printf "%s %s" $text .CommonLabels.env }}{{ end }}
-{{- $text = printf "*%s %s*" $text (or .CommonAnnotations.alertname .CommonLabels.alertname) }}
-{{- range .Alerts }}
-{{- $text = printf "%s\n\n*Status:* %s" $text .Status }}
-{{- range .Labels.SortedPairs }}
-{{- $text = printf "%s\n• %s: %s" $text .Name .Value }}
-{{- end }}
-{{- end }}
-{{- $text = printf "%s\n\n<%s/alerts/%s|View in CubeAPM>" $text .ExternalURL (.GroupLabels.rule_id | urlquery) }}
 {
-  "text": {{ printf "%q" $text }}
+  "text":
+    {{- $text := "" }}
+
+    {{- if .CommonLabels.severity }}
+      {{- $text = printf "[%s] " (.CommonLabels.severity | toUpper) }}
+    {{- end }}
+
+    {{- if eq .Status "firing" }}
+      {{- $text = printf "%s[FIRING:%d]" $text (.Alerts.Firing | len) }}
+    {{- else }}
+      {{- $text = printf "%s[%s]" $text (.Status | toUpper) }}
+    {{- end }}
+
+    {{- if and .CommonLabels.env (ne .CommonLabels.env "UNSET") }}
+      {{- $text = printf "%s %s" $text .CommonLabels.env }}
+    {{- end }}
+
+    {{- $text = printf "*%s %s*" $text (or .CommonAnnotations.alertname .CommonLabels.alertname) }}
+
+    {{- range .Alerts }}
+      {{- $text = printf "%s\n\n*Status:* %s" $text .Status }}
+      {{- range .Labels.SortedPairs }}
+        {{- $text = printf "%s\n• %s: %s" $text .Name .Value }}
+      {{- end }}
+    {{- end }}
+
+    {{- $text = printf "%s\n\n<%s/alerts/%s|View in CubeAPM>" $text .ExternalURL (.GroupLabels.rule_id | urlquery) }}
+    {{ printf "%q" $text }}
 }
 ```
 
