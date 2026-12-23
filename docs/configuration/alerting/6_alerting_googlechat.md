@@ -10,6 +10,8 @@ CubeAPM can send alert notifications to Google Chat in two ways:
 - **Webhook URL**: create an incoming webhook in a space. Alerts can mention `@all` only.
 - **CubeAPM app** (recommended): set up a Google Chat app for CubeAPM. CubeAPM can then list your Google Chat spaces in a dropdown, post alerts to a space as **CubeAPM**, and @mention people in the space, chosen by name.
 
+With both options, select **Google Chat** as the receiver in CubeAPM, and alerts are sent in CubeAPM's default message format. To customize the message, select **Webhook** as the receiver instead and define your own payload. See [Integrate via Webhooks](#integrate-via-webhooks).
+
 ## Set up a webhook URL
 
 To send alert notifications to Google Chat without the CubeAPM app, create a Webhook in the Google Chat Space in which you want to receive notifications:
@@ -215,6 +217,40 @@ In Google Chat, do the following for every space that should receive alerts:
 1. Search for **CubeAPM**, and click on **Add** button. The app replies with "CubeAPM will post alerts here."
 
 The space's access settings must include your organization. CubeAPM can only see the spaces it has been added to.
+
+## Integrate via Webhooks
+
+To send alert notifications with a custom message format, use the generic **Webhook** receiver with a Google Chat webhook URL. The CubeAPM app is not needed for this. The following steps guide you through the process:
+
+1. Follow steps 1 to 5 of [Set up a webhook URL](#set-up-a-webhook-url) to create a webhook in the desired space and copy its URL. It starts with `https://chat.googleapis.com/v1/spaces/`.
+1. When creating alert in CubeAPM, select **Webhook** as receiver (not **Google Chat**). Put the copied URL in **Webhook URL** and use payload as defined below.
+
+```
+{{- $text := "" }}
+{{- if .CommonLabels.severity }}{{ $text = printf "[%s] " (.CommonLabels.severity | toUpper) }}{{ end }}
+{{- if eq .Status "firing" }}{{ $text = printf "%s[FIRING:%d]" $text (.Alerts.Firing | len) }}{{ else }}{{ $text = printf "%s[%s]" $text (.Status | toUpper) }}{{ end }}
+{{- if and .CommonLabels.env (ne .CommonLabels.env "UNSET") }}{{ $text = printf "%s %s" $text .CommonLabels.env }}{{ end }}
+{{- $text = printf "*%s %s*" $text (or .CommonAnnotations.alertname .CommonLabels.alertname) }}
+{{- range .Alerts }}
+{{- $text = printf "%s\n\n*Status:* %s" $text .Status }}
+{{- range .Labels.SortedPairs }}
+{{- $text = printf "%s\n• %s: %s" $text .Name .Value }}
+{{- end }}
+{{- end }}
+{{- $text = printf "%s\n\n<%s/alerts/%s|View in CubeAPM>" $text .ExternalURL (.GroupLabels.rule_id | urlquery) }}
+{
+  "text": {{ printf "%q" $text }}
+}
+```
+
+:::info
+
+- Webhooks need a Google Workspace account, and your organization must allow them.
+- Each webhook URL sends to a single space. To send alerts to more spaces, create a webhook in each of them.
+- Google Chat accepts 1 request per second per space, shared by all webhooks in that space.
+- Anyone who has the webhook URL can post to the space, so keep it secret.
+
+:::
 
 ## Troubleshooting
 
