@@ -202,11 +202,11 @@ Leave `inline_images` and `collect_fonts` off, which is the default. They make t
 | JavaScript errors, and `newrelic.noticeError()`      | **Browser → Errors → Script**, with message and stack trace                                                                                         |
 | Session replay                                       | **Browser → Session Replay**                                                                                                                        |
 | `newrelic.addPageAction()`                           | **Logs**, with `event.domain` set to `browser.page_action`                                                                                          |
-| `newrelic.log()` and `newrelic.wrapLogger()`         | **Logs**. The service name is in the `appId` field.                                                                                                 |
+| `newrelic.log()` and `newrelic.wrapLogger()`         | **Logs**, if [turned on](./browser.md#agent-configuration). The service name is in the `appId` field.                                               |
 
 Session traces, user action events, resource timings and events sent with `recordCustomEvent()` are not stored. Clicks are visible in session replay.
 
-Console messages are not collected automatically. To collect them, wrap the console methods you need:
+Console messages are not collected automatically. To collect them, turn on **Logs** for the service in [Agent configuration](./browser.md#agent-configuration) and wrap the console methods you need:
 
 ```javascript
 newrelic.wrapLogger(console, "error", { level: "error" });

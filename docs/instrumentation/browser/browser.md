@@ -44,25 +44,27 @@ replay.retention=168h
 
 ## Agent configuration
 
-You can set the sample rates of the agents in CubeAPM, for each environment and service, without a new release of your site.
+You can set what the agents collect in CubeAPM, for each environment and service, without a new release of your site.
 
 1.  In CubeAPM, open the **Browser** page, select the environment and service, and open **Settings → Agent Configuration**.
 
-    ![The Agent Configuration tab with the session sample rate and the replay sample rate](/img/browser/agent-configuration.png)
+    ![The Agent Configuration tab with the session sample rate, the replay sample rate and the Logs switch](/img/browser/agent-configuration.png)
 
-1.  Enter the rates as whole percentages, and click **Save**. `0` is off and `100` is every session. A rate that you leave empty is not set by CubeAPM. Saving needs the editor role.
+1.  Change the settings, and click **Save**. Rates are whole percentages: `0` is off and `100` is every session. Saving needs the editor role.
 
-| Rate                | Datadog                                                         | New Relic                                                    |
-| :------------------ | :-------------------------------------------------------------- | :----------------------------------------------------------- |
-| Session sample rate | Percent of sessions that send data.                             | Not used. The agent sends data for all sessions. Leave it empty. |
-| Replay sample rate  | Percent of the collected sessions that are recorded.            | Percent of all sessions that are recorded.                   |
-| Left empty          | The SDK uses the rate in its `init` call.                       | No session is recorded.                                      |
+| Setting             | Default | Datadog                                                          | New Relic                                                      |
+| :------------------ | :------ | :--------------------------------------------------------------- | :------------------------------------------------------------- |
+| Session sample rate | `100`   | Percent of sessions that send data.                              | Not used. The agent sends data for all sessions.               |
+| Replay sample rate  | `0`     | Percent of the collected sessions that are recorded.             | Percent of all sessions that are recorded.                     |
+| Logs                | Off     | Stores the logs sent with `@datadog/browser-logs`.               | Stores the logs sent with `newrelic.log()` and `wrapLogger()`. |
 
-The fields are empty as long as nothing is saved for the service. To stop setting a rate from CubeAPM, clear its field and click **Save**.
+The defaults apply to every service, also before anything is saved for it. So no session is recorded and no logs are stored until you change these settings.
+
+Errors and custom actions that the agents collect are stored in **Logs** with or without the **Logs** switch.
 
 ### Datadog
 
-This needs SDK 7.2.0 or later. Add these two options to your `DD_RUM.init` or `datadogRum.init` call. Keep the sample rates that are already in `init`.
+The SDK takes the two sample rates from CubeAPM only if you add these two options to your `DD_RUM.init` or `datadogRum.init` call. This needs SDK 7.2.0 or later. Without them, the rates in `init` apply.
 
 ```javascript
 window.DD_RUM.init({
@@ -79,12 +81,11 @@ window.DD_RUM.init({
 
 The SDK starts at once and gets the rates in the background, for use from the next page load:
 
-- The first page load of a new visitor uses the rates in `init`. Later page loads use the rates saved in CubeAPM.
+- The first page load of a new visitor uses the rates in `init`. Later page loads use the rates from CubeAPM. So set the rates in `init` to what a first page load should use, for example `sessionReplaySampleRate: 0`.
 - A change in CubeAPM applies from the second page load after it. The first one still uses the old rates and gets the new ones.
 - If CubeAPM cannot be reached, the SDK uses the last rates it got, or the ones in `init`.
-- A rate that is empty in CubeAPM is taken from `init`.
 
-These rates apply to `@datadog/browser-rum` only, not to `@datadog/browser-logs`.
+The two rates apply to `@datadog/browser-rum` only. The **Logs** switch works without these options: with it off, CubeAPM drops the logs that `@datadog/browser-logs` sends.
 
 This is tested with SDK 7.2.0 and 7.22.0. Datadog marks `remoteConfiguration` and `remoteConfigurationProxy` as internal options in the SDK's source code, so they can change between versions. After an SDK upgrade, check that the rates saved in CubeAPM are still used.
 
@@ -94,4 +95,4 @@ Do not use the older option `remoteConfigurationId` unless you have to. With it,
 
 ### New Relic
 
-Nothing changes on your site. Session replay must be enabled in the agent with `init.session_replay.enabled`. CubeAPM then tells the agent at the start of a session whether to record it. The session keeps that decision across page loads, so a new rate applies to new sessions only.
+Nothing changes on your site. Session replay must be enabled in the agent with `init.session_replay.enabled`. CubeAPM then tells the agent at the start of a session whether to record it and whether to send logs. The session keeps that decision across page loads, so a change applies to new sessions only.
