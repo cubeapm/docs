@@ -48,17 +48,19 @@ You can set what the agents collect in CubeAPM, for each environment and service
 
 1.  In CubeAPM, open the **Browser** page, select the environment and service, and open **Settings → Agent Configuration**.
 
-    ![The Agent Configuration tab with the session sample rate, the replay sample rate and the Logs switch](/img/browser/agent-configuration.png)
+    ![The Agent Configuration tab with the sample rates and the Logs settings](/img/browser/agent-configuration.png)
 
 1.  Change the settings, and click **Save**. Rates are whole percentages: `0` is off and `100` is every session. Saving needs the editor role.
 
-| Setting             | Default | Datadog                                                          | New Relic                                                      |
-| :------------------ | :------ | :--------------------------------------------------------------- | :------------------------------------------------------------- |
-| Session sample rate | `100`   | Percent of sessions that send data.                              | Not used. The agent sends data for all sessions.               |
-| Replay sample rate  | `0`     | Percent of the collected sessions that are recorded.             | Percent of all sessions that are recorded.                     |
-| Logs                | Off     | Stores the logs sent with `@datadog/browser-logs`.               | Stores the logs sent with `newrelic.log()` and `wrapLogger()`. |
+| Setting | Default | Datadog | New Relic |
+| :-- | :-- | :-- | :-- |
+| Session sample rate | `100` | Percent of sessions that send data. | Not used. The agent sends data for all sessions. |
+| Replay sample rate | `0` | Percent of the collected sessions that are recorded. | Percent of all sessions that are recorded. |
+| Replay sample rate for sessions with errors | `0` | Not used. | Percent of the other sessions that are recorded from their first error on. The agent keeps the last 30 seconds, so the replay starts shortly before the error. |
+| Logs | On | Stores the logs sent with `@datadog/browser-logs`. | The agent sends console logs, and logs written with `newrelic.log()` and `wrapLogger()`. |
+| Logs level | `WARN` | Not used. The SDK sends logs of all levels. | The least severe level that is sent: `ERROR`, `WARN`, `INFO`, `DEBUG` or `TRACE`. |
 
-The defaults apply to every service, also before anything is saved for it. So no session is recorded and no logs are stored until you change these settings.
+These defaults are what the agents do with New Relic and Datadog when nothing is set there. They apply to every service, also before anything is saved for it. So no session is recorded until you set a replay sample rate.
 
 Errors and custom actions that the agents collect are stored in **Logs** with or without the **Logs** switch.
 
@@ -95,4 +97,4 @@ Do not use the older option `remoteConfigurationId` unless you have to. With it,
 
 ### New Relic
 
-Nothing changes on your site. Session replay must be enabled in the agent with `init.session_replay.enabled`. CubeAPM then tells the agent at the start of a session whether to record it and whether to send logs. The session keeps that decision across page loads, so a change applies to new sessions only.
+Nothing changes on your site. Session replay must be enabled in the agent with `init.session_replay.enabled`. CubeAPM then tells the agent at the start of a session whether to record it, and which logs to send. The session keeps that decision across page loads, so a change applies to new sessions only.

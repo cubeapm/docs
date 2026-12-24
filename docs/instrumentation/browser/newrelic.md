@@ -202,16 +202,11 @@ Leave `inline_images` and `collect_fonts` off, which is the default. They make t
 | JavaScript errors, and `newrelic.noticeError()`      | **Browser → Errors → Script**, with message and stack trace                                                                                         |
 | Session replay                                       | **Browser → Session Replay**                                                                                                                        |
 | `newrelic.addPageAction()`                           | **Logs**, with `event.domain` set to `browser.page_action`                                                                                          |
-| `newrelic.log()` and `newrelic.wrapLogger()`         | **Logs**, if [turned on](./browser.md#agent-configuration). The service name is in the `appId` field.                                               |
+| Console logs, `newrelic.log()` and `wrapLogger()`    | **Logs**, unless [turned off](./browser.md#agent-configuration). The service name is in the `appId` field.                                               |
 
 Session traces, user action events, resource timings and events sent with `recordCustomEvent()` are not stored. Clicks are visible in session replay.
 
-Console messages are not collected automatically. To collect them, turn on **Logs** for the service in [Agent configuration](./browser.md#agent-configuration) and wrap the console methods you need:
-
-```javascript
-newrelic.wrapLogger(console, "error", { level: "error" });
-newrelic.wrapLogger(console, "warn", { level: "warn" });
-```
+The agent also sends console messages of the level `WARN` and above (`console.warn()` and `console.error()`), without a change in your site. To change the level, or to turn logs off, see [Agent configuration](./browser.md#agent-configuration).
 
 To group page URLs or see original source code in stack traces, open the settings button on the **Browser** page and use **Path Patterns** and **Source Maps**.
 
