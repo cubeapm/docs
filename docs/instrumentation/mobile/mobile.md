@@ -13,19 +13,19 @@ All the instrumentation agents supported by CubeAPM are open-sourced under permi
 
 ## Logs
 
-The mobile agents can also send the app's logs to CubeAPM. This is off by default, and is set for each app in CubeAPM, not in the app's code.
+The mobile agents can also send the app's logs to CubeAPM. This is set for each app in CubeAPM, not in the app's code. A new app has logs on, as with New Relic. Apps registered before this setting was added have them off.
 
-### Turning logs on
+### Changing the logs settings
 
 1.  In CubeAPM, go to **Mobile → Settings → Apps**, and edit the app. The settings can also be set when adding an app.
-1.  Under **Agent configuration**, turn on the **Logs** switch, and set the level and the sampling rate.
+1.  Under **Agent configuration**, set the **Logs** switch, the level and the sampling rate.
 
     ![The form of an app, with the Logs settings under Agent configuration: a switch that is on, the level INFO, and 100% of sessions](/img/mobile/logs-settings.png)
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| Logs | Off | Whether the app's logs are sent and stored |
-| Level | `INFO` | Logs of this level and more severe ones are sent. From most to least severe: `ERROR`, `WARN`, `INFO`, `VERBOSE`, `DEBUG` |
+| Logs | On | Whether the app's logs are sent and stored |
+| Level | `WARN` | Logs of this level and more severe ones are sent. From most to least severe: `ERROR`, `WARN`, `INFO`, `VERBOSE`, `DEBUG` |
 | % of sessions | `100` | Percentage of sessions that send logs, 1 to 100 |
 
 :::info
@@ -44,6 +44,6 @@ The logs show in the **Logs** section, not in **Mobile**. Filter by the app's na
 
 Logs are kept for `logs.retention`, 24 hours by default.
 
-Before turning logs on, check that the app does not log personal data, passwords or tokens. The agents send log messages as the app wrote them. In a busy app, start with a low percentage of sessions, or with the level `WARN`. Logs use the user's mobile data and CubeAPM's storage.
+Check that the app does not log personal data, passwords or tokens. The agents send log messages as the app wrote them. In a busy app, start with a low percentage of sessions. Logs use the user's mobile data and CubeAPM's storage.
 
 What is sent, the agent versions needed and troubleshooting depend on the agent. See [New Relic](./newrelic/newrelic.md#logs).

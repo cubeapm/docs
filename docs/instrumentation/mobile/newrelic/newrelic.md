@@ -77,7 +77,7 @@ The agents send data once a minute. Some data takes longer:
 
 ## Logs
 
-The agents can also send the app's logs. This is off by default. To turn it on for an app, and to view the logs, see [Logs](../mobile.md#logs).
+The agents also send the app's logs of the level `WARN` and above. To change this for an app, and to view the logs, see [Logs](../mobile.md#logs).
 
 What is sent:
 
@@ -93,8 +93,9 @@ Things to know:
 - At the `DEBUG` level, the agents can also send their own internal logs. Use it for testing only.
 - While `mobile.nr.forwarder.enable` is on, these settings have no effect. The agent gets New Relic's own settings, and CubeAPM stores the logs it sends.
 
-If logs are turned on but none arrive, check that:
+If no logs arrive, check that:
 
+1.  **Logs** is on for the app. Apps registered before this setting was added have it off.
 1.  The device has the new settings. Reinstall the app, or install a new version of it.
 1.  The app writes logs of the chosen level or a more severe one.
 1.  The session is sampled. Set 100% to test.
