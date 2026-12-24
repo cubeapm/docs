@@ -96,3 +96,56 @@ Do not use the older option `remoteConfigurationId` unless you have to. With it,
 ### New Relic
 
 Nothing changes on your site. Session replay must be enabled in the agent with `init.session_replay.enabled`. CubeAPM then tells the agent at the start of a session whether to record it and whether to send logs. The session keeps that decision across page loads, so a change applies to new sessions only.
+
+## Geography
+
+**Browser → Geography** shows users and sessions by country on a map. Click a country to see its regions and cities. Locations come from the client's IP address, looked up in a database file that you provide. CubeAPM does not download anything, and does not store the IP address.
+
+![The Geography tab: a world map shaded by users, a table of countries, and the regions and cities of the selected country](/img/browser/geography.png)
+
+1. Get a city level database in `.mmdb` format:
+   - [DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite): free, no account needed. Its CC BY 4.0 license requires attribution to DB-IP.com.
+   - [MaxMind GeoLite2 City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data): free with a MaxMind account, under MaxMind's license, which also requires attribution. The paid GeoIP2 City works too.
+1. Unzip it, copy it to every CubeAPM node, and set its path in the CubeAPM configuration:
+
+   ```properties
+   collector.geoip-database-file=/etc/cubeapm/dbip-city-lite.mmdb
+   ```
+
+1. Restart CubeAPM. Data received from then on has a location.
+
+To update the database, replace the file and restart CubeAPM. DB-IP publishes a new file every month. MaxMind's license requires you to delete an old GeoLite2 file within 30 days of a new release.
+
+Of the location, CubeAPM stores only the country, region and city. The **Geography** tab links to DB-IP and MaxMind as attribution. If you show the locations anywhere else, add the attribution there too.
+
+Behind a load balancer or proxy, the client's address must be in a header. CubeAPM uses the first of these that the request has:
+
+1. `True-Client-IP`
+1. `CF-Connecting-IP`
+1. `X-Real-IP`
+1. `X-Forwarded-For`, its last address that is not private
+
+If you have both a CDN and a load balancer, set the CDN to send `True-Client-IP` (Cloudflare sends `CF-Connecting-IP` already). Otherwise users are placed at the CDN's edge servers.
+
+Cities are approximate, more so for mobile networks and VPNs. The fields `geo.country.iso_code`, `geo.region.name` and `geo.locality.name` can also be searched in **Logs**.
+
+## Active users
+
+**Browser → Active Users** shows daily (last 24 hours), weekly (last 7 days) and monthly (last 30 days) active users, and the active users of each of the last 30 days.
+
+![The Active Users tab: daily, weekly and monthly active users, and a bar chart of active users per day](/img/browser/active-users.png)
+
+A user is counted by the id your site sets, so the same user on two devices counts once:
+
+- Datadog: `setUser({ id: "<user_id>" })`. A browser in which no user id was set counts as one user, by the anonymous id that the SDK keeps in the browser.
+- New Relic: `newrelic.setUserId("<user_id>")`. The agent has no anonymous id, so without a user id every session counts as one user.
+
+The counts come from logs, which CubeAPM keeps for 24 hours by default. For weekly and monthly numbers, keep them for 30 days with `logs.retention=720h`. To keep other logs for a shorter time, set `retention.config-file` to `/etc/cubeapm/retention.yml` (or any other path) and add this to the file. See [Retention](../../logs/retention.md).
+
+```yaml
+logs:
+  express:
+    # all logs other than browser page views and mobile data
+    - streams: '{event.domain!~"mobile|browser.page_view"}'
+      retention: 24h
+```
