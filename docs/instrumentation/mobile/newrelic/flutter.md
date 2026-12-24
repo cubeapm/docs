@@ -145,6 +145,8 @@ NewrelicMobile.instance.recordBreadcrumb('addToCart', eventAttributes: {'product
 ## Things to know
 
 - Dart errors show up under **Errors → Handled Exceptions**, including the ones the app did not catch.
+- In Android release builds, Dart errors show a shortened class name such as `h8`. To keep the full name, add `-keep class com.newrelic.newrelic_mobile.** { *; }` to `android/app/proguard-rules.pro`. The Dart error type is in the message.
+- Requests that time out or cannot reach the host show up under **Handled Exceptions**, not as HTTP requests.
 - Version 7.8.6 of the New Relic Gradle plugin supports Android Gradle Plugin (AGP) versions up to 9.4.0. Check [New Relic's compatibility requirements](https://docs.newrelic.com/docs/mobile-monitoring/new-relic-mobile-android/get-started/new-relic-android-compatibility-requirements/) for the version you use.
 - Version 1.2.0 and later of `newrelic_mobile` need Android API level 24 and iOS 15, or later.
 - For iOS, New Relic recommends turning on Flutter's Swift Package Manager support, because new versions of its iOS agent may not be published to CocoaPods. See the agent's [README](https://github.com/newrelic/newrelic-flutter-agent#readme).

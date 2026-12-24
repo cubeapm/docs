@@ -65,7 +65,7 @@ Use the **Version** filter to narrow every tab to one app version.
 
 To group request URLs that contain ids, e.g., `/users/123` and `/users/456`, add a pattern in **Mobile → Settings → Path Patterns**.
 
-The agents can also send the app's logs. See [Logs](./logs.md).
+The agents can also send the app's logs. See [Logs](#logs).
 
 HTTP requests from the app are also stored as spans. If your backend is instrumented and sends data to CubeAPM, a request from the app and the work it caused in the backend show in one trace.
 
@@ -74,6 +74,31 @@ The agents send data once a minute. Some data takes longer:
 - Sessions and users: when a session ends, e.g., the app goes to the background.
 - Crashes: right after the crash if possible, else the next time the app is launched.
 - ANRs: the next time the app is launched.
+
+## Logs
+
+The agents can also send the app's logs. This is off by default. To turn it on for an app, and to view the logs, see [Logs](../mobile.md#logs).
+
+What is sent:
+
+- **All agents**: logs written with the agent's API, e.g., `NewRelic.logInfo()`, `NewRelic.logError()` and `NewRelic.logAttributes()`.
+- **Android**: also the app's `android.util.Log` calls. To leave them out, set `logInstrumentationEnabled = false` in the `newrelic` block of the app module's Gradle file.
+- **iOS**: `print()` and `NSLog()` output is sent only if `NRFeatureFlag_AutoCollectLogs` is enabled before starting the agent, and not while the app runs attached to Xcode's debugger.
+- **React Native**: also `console.log()`, `console.warn()`, `console.error()` and `console.debug()`. To leave them out, pass `consoleCaptureEnabled: false` to `startAgent()`.
+- **Flutter**: also `print()` and `debugPrint()`. `print()` lines are all sent as INFO, whatever their text says. To leave out `print()`, set `printStatementAsEventsEnabled: false` in `Config`.
+
+Things to know:
+
+- Logs need Android agent 7.5.0 or iOS agent 7.5.0, or later. `NRFeatureFlag_AutoCollectLogs` needs iOS agent 7.5.3 or later.
+- At the `DEBUG` level, the agents can also send their own internal logs. Use it for testing only.
+- While `mobile.nr.forwarder.enable` is on, these settings have no effect. The agent gets New Relic's own settings, and CubeAPM stores the logs it sends.
+
+If logs are turned on but none arrive, check that:
+
+1.  The device has the new settings. Reinstall the app, or install a new version of it.
+1.  The app writes logs of the chosen level or a more severe one.
+1.  The session is sampled. Set 100% to test.
+1.  `mobile.nr.forwarder.enable` is off. If it is on, turn on logs for the app in New Relic.
 
 ## CubeAPM configuration
 
