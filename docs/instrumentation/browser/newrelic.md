@@ -168,10 +168,6 @@ Session replay needs two settings: `init.session_replay.enabled` set to `true` i
 
 CubeAPM records no sessions until a replay sample rate is saved for the service. Page views, AJAX calls, errors and web vitals are still sent for all sessions. The agent's own `sampling_rate` and `error_sampling_rate` settings have no effect: current agents do not read them from the page.
 
-:::note
-Earlier builds of CubeAPM recorded every session when session replay was enabled in the agent. After an upgrade, save a replay sample rate for each service to keep recording.
-:::
-
 For where to find the recordings, how long they are kept and what does not replay, see [Session replay](./browser.md#session-replay).
 
 ### Privacy

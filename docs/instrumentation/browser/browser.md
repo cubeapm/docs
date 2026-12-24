@@ -50,15 +50,15 @@ You can set the sample rates of the agents in CubeAPM, for each environment and 
 
     ![The Agent Configuration tab with the session sample rate and the replay sample rate](/img/browser/agent-configuration.png)
 
-1.  Enter both rates as whole percentages, and click **Save**. `0` is off and `100` is every session. Saving needs the editor role.
+1.  Enter the rates as whole percentages, and click **Save**. `0` is off and `100` is every session. A rate that you leave empty is not set by CubeAPM. Saving needs the editor role.
 
 | Rate                | Datadog                                                         | New Relic                                                    |
 | :------------------ | :-------------------------------------------------------------- | :----------------------------------------------------------- |
-| Session sample rate | Percent of sessions that send data.                             | Not used. The agent sends data for all sessions. Enter `100`. |
+| Session sample rate | Percent of sessions that send data.                             | Not used. The agent sends data for all sessions. Leave it empty. |
 | Replay sample rate  | Percent of the collected sessions that are recorded.            | Percent of all sessions that are recorded.                   |
-| Nothing saved yet   | The SDK uses the rates in its `init` call.                      | No session is recorded.                                      |
+| Left empty          | The SDK uses the rate in its `init` call.                       | No session is recorded.                                      |
 
-The fields are empty as long as nothing is saved for the service, and **Save** is available once you change a value.
+The fields are empty as long as nothing is saved for the service. To stop setting a rate from CubeAPM, clear its field and click **Save**.
 
 ### Datadog
 
@@ -82,8 +82,7 @@ The SDK starts at once and gets the rates in the background, for use from the ne
 - The first page load of a new visitor uses the rates in `init`. Later page loads use the rates saved in CubeAPM.
 - A change in CubeAPM applies from the second page load after it. The first one still uses the old rates and gets the new ones.
 - If CubeAPM cannot be reached, the SDK uses the last rates it got, or the ones in `init`.
-
-Saved rates can be changed, but not removed. To go back to the rates in `init`, remove the two options from your `init` call.
+- A rate that is empty in CubeAPM is taken from `init`.
 
 These rates apply to `@datadog/browser-rum` only, not to `@datadog/browser-logs`.
 
