@@ -262,6 +262,9 @@ traces.retention=168h
 # Profiles retention period. Must be at least 24h.
 profiles.retention=168h
 
+# Session replay retention period. Must be at least 24h.
+replay.retention=168h
+
 # Static files (e.g. javascript source maps) retention period
 files.retention=720h
 
@@ -379,6 +382,10 @@ cluster.port.write=3128
 
 # Ignore the environment field sent by Elastic APM agents.
 collector.elastic.ignore-environment=false
+
+# Path to a city level IP geolocation database in .mmdb format, e.g., DB-IP City Lite (https://db-ip.com/db/download/ip-to-city-lite) or MaxMind GeoLite2 City (https://dev.maxmind.com/geoip/geolite2-free-geolocation-data). Used to add country, region and city to browser and mobile data. The file is read at startup; restart to load a new one.
+# The client IP is taken from the first of these headers present: True-Client-IP, CF-Connecting-IP, X-Real-IP, X-Forwarded-For (its last public address). Behind a CDN and a load balancer, the CDN must send True-Client-IP, else users are placed at the CDN's edge.
+collector.geoip-database-file=
 
 # Disable New Relic infinite tracing receiver
 collector.nr.8t-disable=false
