@@ -38,6 +38,8 @@ newrelic.NewApplication(
 
 :::
 
+To monitor web pages in your users' browsers with the New Relic browser agent, see [Browser: New Relic](../../browser/newrelic.md).
+
 ### Minimum New Relic Agent version supported by CubeAPM
 
 | Language | Minimum Agent Version |

@@ -18,3 +18,7 @@ Backend applications and services can send traces, metrics and logs to CubeAPM w
 ## Mobile
 
 Android and iOS apps, including React Native apps, can send data to CubeAPM with New Relic mobile agents. See [Mobile](./mobile/mobile.md).
+
+## Browser
+
+Web pages can send page views, AJAX calls, web vitals, errors and session replays to CubeAPM with the Datadog Browser SDK or the New Relic browser agent. See [Browser](./browser/browser.md).

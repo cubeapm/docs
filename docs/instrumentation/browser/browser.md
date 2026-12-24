@@ -1,0 +1,98 @@
+---
+slug: /instrumentation/browser
+sidebar_position: 3
+---
+
+# Browser
+
+To monitor your web pages in your users' browsers with CubeAPM, you need to instrument them. That is, you add an agent to your pages that collects page views, AJAX calls, web vitals, errors and session replays, and sends them to CubeAPM. The data shows up on the **Browser** page of CubeAPM.
+
+:::info
+All the instrumentation agents supported by CubeAPM are open-sourced under permissive licenses, e.g., Apache 2.0. Their source code and the accompanying licenses are also available on GitHub. There is no commercial obligation attached to the use of these agents.
+:::
+
+## Datadog
+
+CubeAPM can receive data directly from web pages instrumented with the Datadog Browser SDK. See [Datadog](./datadog.md).
+
+## New Relic
+
+CubeAPM can receive data directly from web pages instrumented with the New Relic browser agent. See [New Relic](./newrelic.md).
+
+## OpenTelemetry
+
+Web pages can send traces to CubeAPM with OpenTelemetry. See [OpenTelemetry](../backend/opentelemetry/browser.md).
+
+## Session replay
+
+Both the Datadog and the New Relic agent can record sessions. To turn recording on and to mask data, see the page of your agent: [Datadog](./datadog.md#session-replay) or [New Relic](./newrelic.md#session-replay).
+
+Recordings are listed at **Browser → Session Replay**, with a search on user, URL, errors and other attributes. They are kept for 7 days by default. To change this, set `replay.retention` in the CubeAPM configuration:
+
+```shell
+# Session replay retention period. Must be at least 24h.
+replay.retention=168h
+```
+
+### What does not replay
+
+- The content of `<canvas>` elements, such as charts and maps.
+- The content of `<iframe>` elements. Datadog leaves out all of them, and `<object>` and `<embed>` elements too. New Relic leaves out the ones from another origin.
+- Images, fonts and style sheets that the person watching cannot load. They are not part of the recording. The replay loads them from your site, so they must still exist and be reachable from that person's browser. Fonts must also allow cross-origin requests (`Access-Control-Allow-Origin`), otherwise another font is shown.
+- Datadog: sessions recorded with SDK v5 or v6. They are listed with their events, but the player stays empty.
+- New Relic: hover styles.
+
+## Agent configuration
+
+You can set the sample rates of the agents in CubeAPM, for each environment and service, without a new release of your site.
+
+1.  In CubeAPM, open the **Browser** page, select the environment and service, and open **Settings → Agent Configuration**.
+
+    ![The Agent Configuration tab with the session sample rate and the replay sample rate](/img/browser/agent-configuration.png)
+
+1.  Enter both rates as whole percentages, and click **Save**. `0` is off and `100` is every session. Saving needs the editor role.
+
+| Rate                | Datadog                                                         | New Relic                                                    |
+| :------------------ | :-------------------------------------------------------------- | :----------------------------------------------------------- |
+| Session sample rate | Percent of sessions that send data.                             | Not used. The agent sends data for all sessions. Enter `100`. |
+| Replay sample rate  | Percent of the collected sessions that are recorded.            | Percent of all sessions that are recorded.                   |
+| Nothing saved yet   | The SDK uses the rates in its `init` call.                      | No session is recorded.                                      |
+
+The fields are empty as long as nothing is saved for the service, and **Save** is available once you change a value.
+
+### Datadog
+
+This needs SDK 7.2.0 or later. Add these two options to your `DD_RUM.init` or `datadogRum.init` call. Keep the sample rates that are already in `init`.
+
+```javascript
+window.DD_RUM.init({
+  // ...
+  // highlight-start
+  remoteConfiguration: { id: "<app_name>" },
+  remoteConfigurationProxy:
+    "https://<domain_of_cubeapm_server>/datadog/browser/config?service=<app_name>&env=myenv&dd-api-key=<client_token>",
+  // highlight-end
+});
+```
+
+`service` and `env` in the URL must be the same as in `init`. `dd-api-key` selects the CubeAPM account, like `clientToken` does. Without it, the default account is used. Use a different `id` for each service, because the SDK caches the rates under this id.
+
+The SDK starts at once and gets the rates in the background, for use from the next page load:
+
+- The first page load of a new visitor uses the rates in `init`. Later page loads use the rates saved in CubeAPM.
+- A change in CubeAPM applies from the second page load after it. The first one still uses the old rates and gets the new ones.
+- If CubeAPM cannot be reached, the SDK uses the last rates it got, or the ones in `init`.
+
+Saved rates can be changed, but not removed. To go back to the rates in `init`, remove the two options from your `init` call.
+
+These rates apply to `@datadog/browser-rum` only, not to `@datadog/browser-logs`.
+
+This is tested with SDK 7.2.0 and 7.22.0. Datadog marks `remoteConfiguration` and `remoteConfigurationProxy` as internal options in the SDK's source code, so they can change between versions. After an SDK upgrade, check that the rates saved in CubeAPM are still used.
+
+:::warning
+Do not use the older option `remoteConfigurationId` unless you have to. With it, the SDK waits for the rates before it starts. If the request fails, for example because of a network error, a CORS error or a status other than `200`, RUM does not start on that page and nothing is collected. SDK 6.17.0 to 7.1.0 supports only this option.
+:::
+
+### New Relic
+
+Nothing changes on your site. Session replay must be enabled in the agent with `init.session_replay.enabled`. CubeAPM then tells the agent at the start of a session whether to record it. The session keeps that decision across page loads, so a new rate applies to new sessions only.
