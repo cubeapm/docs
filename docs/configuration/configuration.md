@@ -556,9 +556,6 @@ metrics.treat-4xx-as-error=false
 # Metrics update interval. Must be between 5s and 1m.
 metrics.update-interval=30s
 
-# Whether to forward data received from Mobile New Relic agent to New Relic as well.
-mobile.nr.forwarder.enable=false
-
 # Replication factor assumed while querying.
 query.replication-factor=1
 
