@@ -475,10 +475,6 @@ collector.nr.bam.forward.host=
 # Comma-separated list of browser app id to app name mappings. Each entry is applicationID=service[;env]
 collector.nr.bam.map.app-ids=
 
-# Turn off New Relic browser session replay for all agents. When false, a session is recorded only if
-# init.session_replay.enabled is true in the agent and the replay sample rate saved in Browser > Settings > Agent Configuration picks it.
-collector.nr.bam.session-replay.disable=false
-
 # Collect data that New Relic stores in Transaction table.
 collector.nr.collect-transaction-data=false
 

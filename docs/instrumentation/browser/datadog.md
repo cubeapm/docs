@@ -254,8 +254,6 @@ Following are the steps to install the Datadog Browser SDK and connect it with C
 
     Datadog has two separate packages for the browser. `@datadog/browser-rum` (`datadog-rum.js`) sends page views, AJAX calls, errors and session replay. `@datadog/browser-logs` (`datadog-logs.js`) sends logs only, and does not include the first one. If you also want logs, add it as well, next to the SDK from step 1 and not in place of it. See https://docs.datadoghq.com/logs/log_collection/javascript/.
 
-    To stop storing the logs of a service, turn off **Logs** for it. See [Agent configuration](./browser.md#agent-configuration).
-
     <Tabs>
     <TabItem value="cdn-async" label="HTML head script (async)">
         ```html
@@ -405,7 +403,7 @@ Set the level explicitly instead of relying on the SDK's default. To change it f
 | Session replay                                    | **Browser → Session Replay**                                                                                                                    |
 | Error from `console.error` or a browser report    | **Logs**, with level `error`                                                                                                                    |
 | Custom action (`addAction`) and frustrated clicks | **Logs**, with `event.domain` set to `browser.action`                                                                                           |
-| Logs from `@datadog/browser-logs`                 | **Logs**, unless [turned off](./browser.md#agent-configuration). The log status becomes the level.                                                   |
+| Logs from `@datadog/browser-logs`                 | **Logs**. The log status becomes the level.                                                                                                          |
 
 Other resources (images, scripts, style sheets, fonts), long tasks and ordinary clicks are not stored as events. Clicks are visible in session replay.
 
@@ -531,6 +529,5 @@ Open your browser's developer tools and look at the requests to `/datadog/browse
 | Data arrives, but no session replay                    | `sessionReplaySampleRate` is `0` or not set, the **Replay sample rate** [saved in CubeAPM](./browser.md#agent-configuration) is `0`, the SDK is older than v7, or `crossorigin` is missing from the CDN script tag. |
 | Console says `Recorder failed to start`                | The recorder file could not be loaded. Check `script-src` and the `crossorigin` attribute.                                                  |
 | Rates set in CubeAPM are not used                      | The SDK is older than 7.2.0, `service` or `env` in `remoteConfigurationProxy` is different from the one in CubeAPM, or `dd-api-key` belongs to another account. Changes apply from the second page load. |
-| Logs are sent with status `202`, but are not in **Logs** | **Logs** is turned off for the service in [Agent configuration](./browser.md#agent-configuration).                                     |
 | Console says `Error fetching the remote configuration` | The request to `/datadog/browser/config` failed. Check the URL, and `collector.dd.cors.origins`. With `remoteConfigurationId`, RUM does not start on that page. |
 | Replay plays, but images or fonts are missing          | They could not be loaded from your site. See [What does not replay](./browser.md#what-does-not-replay).                                                 |

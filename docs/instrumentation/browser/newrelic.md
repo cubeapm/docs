@@ -248,11 +248,6 @@ All of these are optional.
 # Default is "*", which allows all origins.
 collector.nr.cors.origins=https://www.yourdomain.com,https://app.yourdomain.com
 
-# Turn off New Relic browser session replay for all agents.
-# When false, a session is recorded only if init.session_replay.enabled is true and the
-# replay sample rate saved in Browser > Settings > Agent Configuration picks it.
-collector.nr.bam.session-replay.disable=false
-
 # Session replay retention period. Must be at least 24h.
 replay.retention=168h
 
@@ -299,6 +294,6 @@ Open your browser's developer tools and look at the requests to `<domain_of_cube
 | Status `403` with an HTML body                            | Your load balancer or firewall blocked the request before it reached CubeAPM.                                                                                  |
 | Service or environment shows as `UNSET`                   | `applicationID` has a plain `;` instead of `%3B`, or has no environment part.                                                                                  |
 | Service shows as a number                                 | `applicationID` is still New Relic's numeric ID. Change it, or [map it](#keep-numeric-application-ids).                                                        |
-| Data arrives, but no session replay                       | No [replay sample rate](./browser.md#agent-configuration) above `0` is saved in CubeAPM, `session_replay.enabled` is not `true`, `session_trace` or cookies are turned off, `collector.nr.bam.session-replay.disable` is `true`, or the session was left out by the replay sample rate. |
+| Data arrives, but no session replay                       | No [replay sample rate](./browser.md#agent-configuration) above `0` is saved in CubeAPM, `session_replay.enabled` is not `true`, `session_trace` or cookies are turned off, or the session was left out by the replay sample rate. |
 | Session replay does not follow a change of the setting or the sample rate | The agent decides at the start of a session. Close the site's tabs and wait 30 minutes, or clear the site's local storage, to start a new session.             |
 | Replay shows only asterisks                               | All text is masked, which is the default. See [Privacy](#privacy).                                                                                             |

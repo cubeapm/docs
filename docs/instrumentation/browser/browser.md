@@ -57,8 +57,8 @@ You can set what the agents collect in CubeAPM, for each environment and service
 | Session sample rate | `100` | Percent of sessions that send data. | Not used. The agent sends data for all sessions. |
 | Replay sample rate | `0` | Percent of the collected sessions that are recorded. | Percent of all sessions that are recorded. |
 | Replay sample rate for sessions with errors | `0` | Not used. | Percent of the other sessions that are recorded from their first error on. The agent keeps the last 30 seconds, so the replay starts shortly before the error. |
-| Logs | On | Stores the logs sent with `@datadog/browser-logs`. | The agent sends console logs, and logs written with `newrelic.log()` and `wrapLogger()`. |
-| Logs level | `WARN` | Not used. The SDK sends logs of all levels. | The least severe level that is sent: `ERROR`, `WARN`, `INFO`, `DEBUG` or `TRACE`. |
+| Logs | On | Not used. | The agent sends console logs, and logs written with `newrelic.log()` and `wrapLogger()`. |
+| Logs level | `WARN` | Not used. | The least severe level that is sent: `ERROR`, `WARN`, `INFO`, `DEBUG` or `TRACE`. |
 
 These defaults are what the agents do with New Relic and Datadog when nothing is set there. They apply to every service, also before anything is saved for it. So no session is recorded until you set a replay sample rate.
 
@@ -87,7 +87,7 @@ The SDK starts at once and gets the rates in the background, for use from the ne
 - A change in CubeAPM applies from the second page load after it. The first one still uses the old rates and gets the new ones.
 - If CubeAPM cannot be reached, the SDK uses the last rates it got, or the ones in `init`.
 
-The two rates apply to `@datadog/browser-rum` only. The **Logs** switch works without these options: with it off, CubeAPM drops the logs that `@datadog/browser-logs` sends.
+The two rates apply to `@datadog/browser-rum` only. The **Logs** settings do not apply to Datadog: CubeAPM stores all logs that `@datadog/browser-logs` sends. To send fewer logs, set `sessionSampleRate` in `DD_LOGS.init`.
 
 This is tested with SDK 7.2.0 and 7.22.0. Datadog marks `remoteConfiguration` and `remoteConfigurationProxy` as internal options in the SDK's source code, so they can change between versions. After an SDK upgrade, check that the rates saved in CubeAPM are still used.
 
