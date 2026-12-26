@@ -46,6 +46,81 @@ Follow the instructions for your app's platform:
 - [Android](./android.md)
 - [iOS](./ios.md)
 - [React Native](./react-native.md)
+- [Flutter](./flutter.md)
+
+## What is collected
+
+The app's data shows in these tabs of the **Mobile** section:
+
+| Tab | What it shows |
+| --- | --- |
+| Overview | Installs, users, crash-free users, interaction time, app launches, crash and ANR rates, HTTP error rate and response time, and the most frequent crashes and request errors |
+| HTTP requests | Requests per minute, average response time and error rate of each domain the app calls |
+| Errors | Crashes, JS errors (React Native), request errors (HTTP errors and network failures) and handled exceptions, grouped, with the number of users affected |
+| ANRs | ANR (App Not Responding) rate and the ANRs, with thread dumps. Android 11 and later only |
+| Versions | User adoption, crash-free users and other metrics of each app version |
+| Devices | Launches, requests, response time, error rate and interaction time of each device model and OS version |
+
+Use the **Version** filter to narrow every tab to one app version.
+
+To group request URLs that contain ids, e.g., `/users/123` and `/users/456`, add a pattern in **Mobile → Settings → Path Patterns**.
+
+The agents can also send the app's logs. See [Logs](#logs).
+
+HTTP requests from the app are also stored as spans. If your backend is instrumented and sends data to CubeAPM, a request from the app and the work it caused in the backend show in one trace.
+
+The agents send data once a minute. Some data takes longer:
+
+- Sessions and users: when a session ends, e.g., the app goes to the background.
+- Crashes: right after the crash if possible, else the next time the app is launched.
+- ANRs: the next time the app is launched.
+
+## Logs
+
+The agents also send the app's logs of the level `WARN` and above. To change this for an app, and to view the logs, see [Logs](../mobile.md#logs).
+
+What is sent:
+
+- **All agents**: logs written with the agent's API, e.g., `NewRelic.logInfo()`, `NewRelic.logError()` and `NewRelic.logAttributes()`.
+- **Android**: also the app's `android.util.Log` calls. To leave them out, set `logInstrumentationEnabled = false` in the `newrelic` block of the app module's Gradle file.
+- **iOS**: `print()` and `NSLog()` output is sent only if `NRFeatureFlag_AutoCollectLogs` is enabled before starting the agent, and not while the app runs attached to Xcode's debugger.
+- **React Native**: also `console.log()`, `console.warn()`, `console.error()` and `console.debug()`. To leave them out, pass `consoleCaptureEnabled: false` to `startAgent()`.
+- **Flutter**: also `print()` and `debugPrint()`. `print()` lines are all sent as INFO, whatever their text says. To leave out `print()`, set `printStatementAsEventsEnabled: false` in `Config`.
+
+Things to know:
+
+- Logs need Android agent 7.5.0 or iOS agent 7.5.0, or later. `NRFeatureFlag_AutoCollectLogs` needs iOS agent 7.5.3 or later.
+- At the `DEBUG` level, the agents can also send their own internal logs. Use it for testing only.
+
+If no logs arrive, check that:
+
+1.  **Logs** is on for the app. Apps registered before this setting was added have it off.
+1.  The device has the new settings. Reinstall the app, or install a new version of it.
+1.  The app writes logs of the chosen level or a more severe one.
+1.  The session is sampled. Set 100% to test.
+
+## CubeAPM configuration
+
+No configuration is needed to receive mobile data. These [parameters](/configure) affect it:
+
+| Parameter | Default | Effect |
+| --- | --- | --- |
+| `logs.retention` | `24h` | How long sessions, crashes, ANRs and other mobile events are kept |
+| `traces.retention` | `168h` | How long the app's HTTP request spans and request errors are kept |
+| `metrics.retention` | `720h` | How long launches, response times and error rates are kept |
+| `collector.sampling.disable` | `false` | Request spans are sampled by default, so the counts of request errors can be lower than the actual numbers. Set to `true` to keep all spans, which also adds a table of paths to **HTTP requests**. This applies to all traces, not only mobile |
+
+## Supported agent versions
+
+CubeAPM's mobile support is built against Android agent 7.8.6 and iOS agent 7.7.11. Use these versions or later 7.x versions. React Native agent 1.9.0 or later is needed for the **JS Errors** view; earlier versions report JavaScript errors as handled exceptions.
+
+## Limitations
+
+- React Native: JavaScript stack traces are shown as the agent sends them. Source maps are not applied.
+- Session replay is not available.
+- iOS: the agent does not report ANRs.
+- Crashes of release builds are shown as the agent sends them: with obfuscated names on Android (R8 or ProGuard), and with addresses on iOS.
+- Metrics recorded with `NewRelic.recordMetric()` are not stored.
 
 ## Troubleshooting
 
@@ -63,3 +138,23 @@ The agent's logs show what it sends and the responses it gets:
 - iOS: the Xcode console. For the simulator, also `xcrun simctl spawn booted log stream --predicate 'eventMessage BEGINSWITH "NewRelic"'`
 
 By default, the agents log warnings and errors only. To see more, raise the agent's log level as described on each platform's page.
+
+To check the load balancer and the license key without the app, run this from a network outside your infrastructure:
+
+```shell
+curl -i -X POST 'https://<domain_of_cubeapm_server>/mobile/v3/data' \
+  -H 'X-App-License-Key: <license_key>'
+```
+
+- `200`: the license key belongs to an active app. The request has no data, so nothing is stored.
+- `401` with `no app registered with this license key`: CubeAPM was reached, but it does not accept the license key.
+- Anything else: the request did not reach CubeAPM on port 3130.
+
+Other things to check:
+
+| Symptom | Likely cause |
+| --- | --- |
+| Requests fail with `401`, but the app is registered | The app is paused with its switch in **Mobile → Settings → Apps**, or the license key was revoked |
+| The app is not in the **App** list | Another environment or account is selected, or the time range has no data |
+| App version shows as `UNSET` | The agent saves its connection details and reuses them until the app version, OS version or application token changes. If they were saved with New Relic, CubeAPM does not know the version. It is corrected with the next app version, or when the app is reinstalled |
+| No `/mobile/v5/connect` request in the load balancer logs | Expected for an app that has connected before, for the same reason |
