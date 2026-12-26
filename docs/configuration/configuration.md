@@ -262,6 +262,9 @@ traces.retention=168h
 # Profiles retention period. Must be at least 24h.
 profiles.retention=168h
 
+# Session replay retention period. Must be at least 24h.
+replay.retention=168h
+
 # Static files (e.g. javascript source maps) retention period
 files.retention=720h
 
@@ -454,6 +457,10 @@ cluster.allow-insecure-advertise=false
 
 # Replication factor for the ingested data. Default is size_of_cluster/2 + 1
 cluster.replication-factor=
+
+# Comma separated list of origins allowed to send Datadog browser SDK data. Each origin must match exactly.
+# Examples: "https://www.yourdomain.com", "*"
+collector.dd.cors.origins=*
 
 # Elastic APM server URL to forward requests to when forwarding is enabled.
 # Example: https://apm-server.example.com:8200

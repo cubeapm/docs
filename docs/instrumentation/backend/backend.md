@@ -13,7 +13,7 @@ All the instrumentation agents supported by CubeAPM are open-sourced under permi
 
 ## Datadog
 
-CubeAPM can receive data directly from applications already instrumented with Datadog agents. This is ideal if you're migrating from Datadog or want to reuse existing instrumentation with minimal changes.
+CubeAPM can receive data directly from applications already instrumented with Datadog agents. This is ideal if you're migrating from Datadog or want to reuse existing instrumentation with minimal changes. For web pages, see [Datadog Browser SDK](../browser/datadog.md).
 
 ## Elastic
 
@@ -21,7 +21,7 @@ CubeAPM can receive data directly from applications already instrumented with El
 
 ## New Relic
 
-CubeAPM can receive data directly from applications already instrumented with New Relic agents. This is ideal if you're migrating from New Relic or want to reuse existing instrumentation with minimal changes.
+CubeAPM can receive data directly from applications already instrumented with New Relic agents. This is ideal if you're migrating from New Relic or want to reuse existing instrumentation with minimal changes. For web pages, see [New Relic browser agent](../browser/newrelic.md).
 
 ## OpenTelemetry
 
