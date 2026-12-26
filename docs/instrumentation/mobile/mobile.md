@@ -20,16 +20,16 @@ The mobile agents can also send the app's logs to CubeAPM. This is set for each 
 1.  In CubeAPM, go to **Mobile → Settings → Apps**, and edit the app. The settings can also be set when adding an app.
 1.  Under **Agent configuration**, set the **Logs** switch, the level and the sampling rate.
 
-    ![The form of an app, with the Logs settings under Agent configuration: a switch that is on, the level INFO, and 100% of sessions](/img/mobile/logs-settings.png)
+    ![The form of an app, with the Logs settings under Agent configuration: a switch that is on, the level WARN, and 100% of sessions](/img/mobile/logs-settings.png)
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| Logs | On | Whether the app's logs are sent and stored |
+| Logs | On | Whether the app's logs are sent |
 | Level | `WARN` | Logs of this level and more severe ones are sent. From most to least severe: `ERROR`, `WARN`, `INFO`, `VERBOSE`, `DEBUG` |
 | % of sessions | `100` | Percentage of sessions that send logs, 1 to 100 |
 
 :::info
-A device gets these settings only when its agent connects to CubeAPM. The agent saves them and uses them again on later launches. So, a change reaches a device when the app is installed or updated, or when the device's OS is updated. Turning logs off is different: CubeAPM stops storing the app's logs at once, even if devices still send them.
+A device gets these settings only when its agent connects to CubeAPM. The agent saves them and uses them again on later launches. So, a change reaches a device when the app is installed or updated, or when the device's OS is updated. The same applies when you turn logs off: until then, devices keep sending logs, and CubeAPM stores them.
 :::
 
 ### Viewing logs

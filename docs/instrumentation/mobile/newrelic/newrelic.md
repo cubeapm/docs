@@ -91,7 +91,6 @@ Things to know:
 
 - Logs need Android agent 7.5.0 or iOS agent 7.5.0, or later. `NRFeatureFlag_AutoCollectLogs` needs iOS agent 7.5.3 or later.
 - At the `DEBUG` level, the agents can also send their own internal logs. Use it for testing only.
-- While `mobile.nr.forwarder.enable` is on, these settings have no effect. The agent gets New Relic's own settings, and CubeAPM stores the logs it sends.
 
 If no logs arrive, check that:
 
@@ -99,7 +98,6 @@ If no logs arrive, check that:
 1.  The device has the new settings. Reinstall the app, or install a new version of it.
 1.  The app writes logs of the chosen level or a more severe one.
 1.  The session is sampled. Set 100% to test.
-1.  `mobile.nr.forwarder.enable` is off. If it is on, turn on logs for the app in New Relic.
 
 ## CubeAPM configuration
 
