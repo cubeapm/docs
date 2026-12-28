@@ -30,6 +30,7 @@ Each app that sends data to CubeAPM is registered in CubeAPM, with a license key
     - **Environment**: e.g., `production`.
     - **License key**: the license key from step 1.
 1.  Use the license key as the application token when starting the agent in the app.
+1.  Optionally tweak other settings like logs collection, etc.
 
 Register the Android and iOS versions of an app as separate apps, each with a license key of its own, as New Relic recommends. This applies to React Native apps too.
 
@@ -46,6 +47,7 @@ Follow the instructions for your app's platform:
 - [Android](./android.md)
 - [iOS](./ios.md)
 - [React Native](./react-native.md)
+- [Flutter](./flutter.md)
 
 ## Troubleshooting
 
@@ -63,3 +65,14 @@ The agent's logs show what it sends and the responses it gets:
 - iOS: the Xcode console. For the simulator, also `xcrun simctl spawn booted log stream --predicate 'eventMessage BEGINSWITH "NewRelic"'`
 
 By default, the agents log warnings and errors only. To see more, raise the agent's log level as described on each platform's page.
+
+To check the load balancer and the license key without the app, run this from a network outside your infrastructure:
+
+```shell
+curl -i -X POST 'https://<domain_of_cubeapm_server>/mobile/v3/data' \
+  -H 'X-App-License-Key: <license_key>'
+```
+
+- `200`: the license key belongs to an active app. The request has no data, so nothing is stored.
+- `401` with `no app registered with this license key`: CubeAPM was reached, but it does not accept the license key.
+- Anything else: the request did not reach CubeAPM on port 3130.
