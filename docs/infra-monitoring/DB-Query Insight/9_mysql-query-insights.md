@@ -1,18 +1,18 @@
 ---
-sidebar_position: 9
+sidebar_position: 8
 slug: /infra-monitoring/mysql-query-insights
 ---
 
 # MySQL Query Insights
 
-CubeAPM can collect the queries that run on a MySQL instance: which ones take the most time, what they wait for, which sessions block them, and their execution plans.
+Query Insights shows which queries put load on a MySQL instance, what they wait for, and which sessions block each other. Open it from **Infra** > **MySQL** by selecting an instance.
 
 The data comes from the `mysql` receiver of the OpenTelemetry Collector, which sends two kinds of log events to CubeAPM:
 
-| Event | Source in MySQL | Contains |
+| Event | Source in MySQL | Used for |
 |---|---|---|
-| `db.server.query_sample` | Current statements and waits in `performance_schema`, read at every collection | Running queries, their wait and the sessions that block them |
-| `db.server.top_query` | `performance_schema.events_statements_summary_by_digest`, change since the previous collection | Execution time, calls, rows and execution plan of each query |
+| `db.server.query_sample` | Current statements and waits in `performance_schema`, read at every collection | DB load, Locks, Active Queries, Samples |
+| `db.server.top_query` | `performance_schema.events_statements_summary_by_digest`, change since the previous collection | Top Queries, query charts, execution plans |
 
 ## Prerequisites
 
@@ -154,49 +154,19 @@ service:
 
 Keep in mind:
 
-- **Use the same `host.name` in both pipelines**, so that the metrics and the query data of an instance have the same name.
+- **Both pipelines need the same `host.name`.** The instance list comes from the metrics, and Query Insights looks up the log events by the same name.
 - **If you already monitor this instance**, remove `mysql` from the existing `metrics` pipeline, so that its metrics are not sent twice.
+- **Keep both `collection_interval` values at 15 seconds or less.** With a longer interval, the charts on a query's page show too high values for short time ranges.
 - **To monitor several instances**, add one receiver, one `resource` processor and one pair of pipelines for each, e.g., `mysql/orders` and `resource/orders`.
 - **Use TLS outside a trusted network.** `insecure: true` turns TLS off. See the [receiver documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/mysqlreceiver#readme) for the TLS settings.
 
 Restart the Collector. Data shows up in CubeAPM within a minute or two.
 
-## Viewing the data
+### 4. Use a separate MySQL user for each service (optional)
 
-The metrics are in **Infra** > **MySQL**. The query data is in **Logs**, where you can use the searches below. Replace `<instance_name>` with the `host.name` from your configuration. See [Querying](../../logs/querying.md) for the query language.
+The Collector does not report an application name for MySQL. Query Insights shows the MySQL user that runs a query instead, so give each service its own user, e.g., `order-service` and `payment-service`, to tell them apart.
 
-**Queries that took the most time**, with their total execution time in seconds and number of calls:
-
-```text
-event_name:="db.server.top_query" host.name:="<instance_name>" | stats by (db.query.text) sum(mysql.events_statements_summary_by_digest.sum_timer_wait) as total_seconds, sum(mysql.events_statements_summary_by_digest.count_star) as calls | sort by (total_seconds desc) | limit 10
-```
-
-**Queries that were running when the Collector took a sample:**
-
-```text
-event_name:="db.server.query_sample" host.name:="<instance_name>" mysql.session.status:in("running", "waiting")
-```
-
-**Queries that were blocked by another session:**
-
-```text
-event_name:="db.server.query_sample" host.name:="<instance_name>" mysql.blocking.blocker.count:>0
-```
-
-Useful fields:
-
-| Field | Meaning |
-|---|---|
-| `db.query.text` | The query, with its values replaced by `?` |
-| `db.namespace` | Database |
-| `mysql.query_plan` | Estimated execution plan, in JSON format |
-| `mysql.query_plan.hash` | ID of the query. It is the same in both events. |
-| `mysql.events_statements_current.timer_wait` | How long the query had been running, in seconds |
-| `mysql.wait_event.type`, `mysql.wait_event.name` | What the query was waiting for |
-| `mysql.blocking.blocker.details` | The sessions that block this one |
-| `user.name`, `client.address` | Who ran the query, and from where |
-
-## Linking queries to traces (optional)
+### 5. Link queries to traces (optional)
 
 The Collector adds a trace ID to a query sample if the database session has the user variable `@traceparent` set to a [W3C traceparent](https://www.w3.org/TR/trace-context/#traceparent-header) value. Set it in your application on the same connection, before the query:
 
@@ -208,21 +178,71 @@ SET @traceparent = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01';
 With a connection pool, run `SET @traceparent = NULL` before the connection goes back to the pool. Otherwise, the next request's queries get linked to the wrong trace.
 :::
 
+## Using Query Insights
+
+An instance has five tabs. **Metrics** shows connections, operations, slow queries, replication lag and other metrics. The other four make up Query Insights.
+
+### Top Queries
+
+The **DB load** chart shows the average number of sessions that were running a query. Use the selector in its title to split the load by wait type, wait event, query, database, user, client address or client driver. `CPU` means that the session was running and not waiting for anything. `lock` means that it was waiting for an InnoDB row lock.
+
+The table below it lists the queries with the highest load:
+
+| Column | Meaning |
+|---|---|
+| **% of load** | Share of the total execution time of the listed queries |
+| **Total time** | Execution time of all calls together, including the time spent waiting for locks |
+| **Calls** | Number of times the query ran |
+| **Avg latency** | Total time divided by calls |
+
+Above the table, choose which queries to include. The choice applies to the DB load chart too.
+
+- **Application queries** (default) leaves out the queries of the Collector, those on MySQL's own databases such as `performance_schema`, and those of the internal users of Amazon RDS and Google Cloud SQL.
+- **System queries** shows only those.
+- **All queries** shows both.
+
+Click on a query to open it in **Query Detail**.
+
+### Query Detail
+
+Shows one query. If you open the tab directly, it shows the application query with the highest load.
+
+- **Statistics and charts**: load, calls per minute, average latency, and rows returned and examined per call. Many more rows examined than returned usually means that an index is missing.
+- **Execution plan (estimated)**: the plan from `EXPLAIN`, as a tree or JSON. The query is not run for this, so rows and cost are estimates of the MySQL optimizer.
+- **Blocking**: queries that made this query wait for a row lock, and queries that waited for this one.
+- **Samples**: sessions that were running the query when the Collector took a sample. Click on a row for all its details.
+- **Slow executions**: the 10 longest runs among the samples.
+- **Called by**: the MySQL users that ran the query and the client driver they connected with, with their estimated number of executions and share of the sampled load.
+
+### Locks
+
+Shows which sessions were blocked and by whom, as a tree with the blocking session at the top. Select a snapshot to see the locks at that time. The snapshot with the most blocked sessions is shown first.
+
+A blocking session shows as **not sampled** if it was not running a query at that time. This happens when an application leaves a transaction open: the session is idle, but still holds its locks.
+
+### Active Queries
+
+Shows the sessions that were running a query in the latest snapshot of the selected time range, longest running first (up to 50).
+
 ## Understanding the numbers
 
-- **Samples are snapshots.** Queries that start and finish between two samples are not in `db.server.query_sample`. `db.server.top_query` counts them.
+- **Samples are snapshots.** Queries that start and finish between two samples are not in DB load, Samples or Slow executions, and can be missing from Called by. Top Queries counts them, since `performance_schema` records every call.
+- **% of load and DB load can differ.** Top Queries counts a query when it ends. A query that is still running is in DB load, but not in Top Queries.
 - **The first record of a query can have 0 calls.** The Collector needs two collections to calculate the change, so the number of calls can be a little low after a Collector start.
-- **Find row-lock waits with `mysql.blocking.blocker.count`, not the wait type.** MySQL can report a query that waits for a row lock with the wait type `io`.
-- **Only InnoDB row locks are reported as blocking.** Table and metadata locks are not in `mysql.blocking.blocker.count`.
+- **Locks shows InnoDB row locks only.** Waits for table and metadata locks, e.g., an `ALTER TABLE` that waits for an open transaction, are not in it.
+- **"Other queries" in Top Queries** are queries that MySQL counted together, without their text. This happens when MySQL has reached the number of queries it keeps statistics for (`performance_schema_digests_size`).
+- **Averages only.** The Collector does not send percentiles, so P90 or P99 latency is not available.
 
 ## Troubleshooting
 
 | Problem | What to check |
 |---|---|
-| No query data at all | Both events are enabled, and the `logs/mysql` pipeline is present. `SHOW VARIABLES LIKE 'performance_schema'` returns `ON`. |
-| No query samples | Queries were running at the time of a sample. Short queries are often missed. |
-| No execution plan | The monitoring user has `SELECT` on the database, and the query text is not cut off (see [step 1](#1-configure-mysql)). Plans of `INSERT`, `UPDATE` and `DELETE` need write privileges, which we do not recommend granting. |
+| The instance is not in the list | The `metrics/mysql` pipeline and its `host.name`. |
+| "No query samples for this instance in the selected time range" | `db.server.query_sample` is enabled, and the `logs/mysql` pipeline sets the same `host.name` as the metrics pipeline. Queries were running at the time of a sample: short queries are often missed. |
+| Top Queries is empty | `db.server.top_query` is enabled, and `SHOW VARIABLES LIKE 'performance_schema'` returns `ON`. |
+| "No plan captured" | The monitoring user has `SELECT` on the database, and the query text is not cut off (see [step 1](#1-configure-mysql)). Plans of `INSERT`, `UPDATE` and `DELETE` need write privileges, which we do not recommend granting. |
 | Collector logs show `command denied to user` | Harmless if it is about a query of your application. The Collector could not get the execution plan of that query. All other data is still sent. |
-| No `mysql.blocking.*` fields | The Collector version. Versions before `0.166.0` do not send them. |
+| Locks is always empty | The Collector version. Versions before `0.166.0` do not send blocking information. |
+| **Called by** is empty | The query is too short to be caught by a sample. |
 
 If the data is still missing, check the logs of the OpenTelemetry Collector.

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 9
 slug: /infra-monitoring/postgresql-query-insights
 ---
 
@@ -141,7 +141,7 @@ Restart the Collector. Data shows up in CubeAPM within a minute or two.
 The first collection after a Collector start reports the totals that `pg_stat_statements` has gathered since its last reset. **Top Queries** and the query charts can show too high values for time ranges that include a Collector start.
 :::
 
-### 4. Name your applications (recommended)
+### 4. Name your applications (optional)
 
 Set `application_name` on the database connections of each service. Query Insights uses it to show which service runs a query. Most drivers accept it in the connection string:
 
