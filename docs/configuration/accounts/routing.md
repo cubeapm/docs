@@ -20,18 +20,19 @@ See [Registering an app](/instrumentation/mobile/newrelic#registering-an-app).
 
 ## Agent credentials {#carriers}
 
-| Agent                                 | Credential field                    | Example                                                        |
-| :------------------------------------ | :---------------------------------- | :------------------------------------------------------------- |
-| New Relic APM (all languages)         | `license_key`                       | `license_key: ABC4567890ABC4567890ABC4567890ABC4567890`        |
-| New Relic Log, Event and Metric API   | `X-License-Key` or `Api-Key` header | `Api-Key: ABC4567890ABC4567890ABC4567890ABC4567890`            |
-| New Relic Browser agent               | `licenseKey` in `NREUM.info`        | `licenseKey:"NRJS-123456789abcdef0123"`                        |
-| New Relic mobile agents               | Application token                   | `NewRelic.withApplicationToken("ABC4567890ABC4567890ABC4567890ABC4567890")` |
-| New Relic Lambda extension            | `X-License-Key`                     | `X-License-Key: ABC4567890ABC4567890ABC4567890ABC4567890`      |
-| Datadog Agent                         | `DD_API_KEY`                        | `DD_API_KEY=<your_datadog_key>`                                |
-| Elastic APM agents                    | `secret_token` or API key           | `ELASTIC_APM_SECRET_TOKEN=<secret_token>`                      |
-| AWS Data Firehose                     | `X-Amz-Firehose-Access-Key` header  | `X-Amz-Firehose-Access-Key: <value>`                           |
-| OpenTelemetry (traces, metrics, logs) | `x-cube-token` exporter header      | `OTEL_EXPORTER_OTLP_TRACES_HEADERS=x-cube-token=<account_key>` |
-| Anything else                         | None. Goes to account 1             | N/A                                                            |
+| Agent                                 | Credential field                         | Example                                                        |
+| :------------------------------------ | :--------------------------------------- | :------------------------------------------------------------- |
+| AWS Data Firehose                     | `X-Amz-Firehose-Access-Key` header       | `X-Amz-Firehose-Access-Key: <value>`                           |
+| Datadog Agent                         | `DD_API_KEY`                             | `DD_API_KEY=<your_datadog_key>`                                |
+| Datadog Browser SDK                   | `clientToken` in `init`                  | `clientToken: "<account_key>"`                                 |
+| Elastic APM agents                    | `secret_token` or API key                | `ELASTIC_APM_SECRET_TOKEN=<secret_token>`                      |
+| New Relic APM (all languages)         | `license_key`                            | `license_key: ABC4567890ABC4567890ABC4567890ABC4567890`        |
+| New Relic Browser agent               | `licenseKey` in `NREUM.info`             | `licenseKey:"NRJS-123456789abcdef0123"`                        |
+| New Relic Lambda extension            | `X-License-Key`                          | `X-License-Key: ABC4567890ABC4567890ABC4567890ABC4567890`      |
+| New Relic Log, Event and Metric API   | `X-License-Key` or `Api-Key` header      | `Api-Key: ABC4567890ABC4567890ABC4567890ABC4567890`            |
+| New Relic Mobile agents               | Application Token in initialization code | `NewRelic.withApplicationToken(<token>).start(this)`           |
+| OpenTelemetry (traces, metrics, logs) | `x-cube-token` exporter header           | `OTEL_EXPORTER_OTLP_TRACES_HEADERS=x-cube-token=<account_key>` |
+| Anything else                         | None. Goes to account 1                  | N/A                                                            |
 
 ---
 

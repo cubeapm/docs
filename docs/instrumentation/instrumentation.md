@@ -13,8 +13,12 @@ All the instrumentation agents supported by CubeAPM are open-sourced under permi
 
 ## Backend
 
-Backend applications and services can send traces, metrics and logs to CubeAPM with Datadog, Elastic, New Relic or OpenTelemetry agents. See [Backend](./backend/backend.md).
+Backend applications and services can be monitored with CubeAPM using Datadog, Elastic, New Relic or OpenTelemetry agents. See [Backend](./backend/backend.md).
+
+## Browser
+
+Web pages can be monitored with CubeAPM using Datadog or New Relic agents. See [Browser](./browser/browser.md).
 
 ## Mobile
 
-Android and iOS apps, including React Native apps, can send data to CubeAPM with New Relic mobile agents. See [Mobile](./mobile/mobile.md).
+Android and iOS apps, including React Native apps, can be monitored with CubeAPM using New Relic agents. See [Mobile](./mobile/mobile.md).
