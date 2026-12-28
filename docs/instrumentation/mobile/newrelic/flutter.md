@@ -169,3 +169,7 @@ final config = Config(
 ```
 
 Then watch `adb logcat -s newrelic` on Android, or Xcode's console on iOS. See also [Troubleshooting](./newrelic.md#troubleshooting).
+
+## Sample Application
+
+A working example is available at https://github.com/cubeapm/sample_app_flutter/tree/newrelic
