@@ -13,6 +13,9 @@ CubeAPM picks the account from the credential the agent already sends (see the t
 
 Telemetry with an unregistered key goes to the default account (account 1).
 
+Mobile apps also have to be registered on the **Mobile** page. Data from apps that aren't registered is rejected.
+See [Registering an app](/instrumentation/mobile/newrelic#registering-an-app).
+
 ---
 
 ## Agent credentials {#carriers}
