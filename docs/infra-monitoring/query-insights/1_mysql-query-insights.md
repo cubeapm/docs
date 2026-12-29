@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 1
 slug: /infra-monitoring/mysql-query-insights
 ---
 
@@ -9,10 +9,10 @@ Query Insights shows which queries put load on a MySQL instance, what they wait 
 
 The data comes from the `mysql` receiver of the OpenTelemetry Collector, which sends two kinds of log events to CubeAPM:
 
-| Event | Source in MySQL | Used for |
-|---|---|---|
-| `db.server.query_sample` | Current statements and waits in `performance_schema`, read at every collection | DB load, Locks, Active Queries, Samples |
-| `db.server.top_query` | `performance_schema.events_statements_summary_by_digest`, change since the previous collection | Top Queries, query charts, execution plans |
+| Event | Used for |
+|---|---|
+| `db.server.query_sample` | DB load, Locks, Active Queries, Samples |
+| `db.server.top_query` | Top Queries, query charts, execution plans |
 
 ## Prerequisites
 
@@ -78,8 +78,6 @@ receivers:
         enabled: true
       db.server.top_query:
         enabled: true
-    top_query_collection:
-      collection_interval: 10s
     metrics:
       mysql.commands:
         enabled: true
@@ -110,10 +108,10 @@ receivers:
 
 processors:
   batch:
-  # Name of the instance in CubeAPM.
+  # Name of the instance in CubeAPM. It must be unique for each instance.
   resource/mysql:
     attributes:
-      - key: host.name
+      - key: mysql.instance.endpoint
         value: <instance_name>
         action: upsert
       # - key: cube.environment
@@ -128,7 +126,8 @@ exporters:
   otlphttp/mysql-logs:
     logs_endpoint: http://<cubeapm_endpoint>:3130/api/logs/insert/opentelemetry/v1/logs
     headers:
-      Cube-Stream-Fields: event_name
+      Cube-Extra-Fields: event.domain=db
+      Cube-Stream-Fields: event.domain,event_name,mysql.instance.endpoint
     retry_on_failure:
       enabled: false
 
@@ -154,9 +153,10 @@ service:
 
 Keep in mind:
 
-- **Both pipelines need the same `host.name`.** The instance list comes from the metrics, and Query Insights looks up the log events by the same name.
-- **If you already monitor this instance**, remove `mysql` from the existing `metrics` pipeline, so that its metrics are not sent twice.
-- **Keep both `collection_interval` values at 15 seconds or less.** With a longer interval, the charts on a query's page show too high values for short time ranges.
+- **Both pipelines need the same `mysql.instance.endpoint`.** The instance list comes from the metrics, and Query Insights looks up the log events by the same name.
+- **Keep the two `Cube-*` headers of the logs exporter as they are.** Query Insights finds the log events by these fields, and shows no data without them.
+- **If you already monitor this instance**, remove `mysql` from the existing `metrics` pipeline, so that its metrics are not sent twice. If you set a different `mysql.instance.endpoint` than before, the instance shows up under the new name, and its earlier data stays under the old one. To keep the current name, use the one shown in **Infra** > **MySQL**.
+- **Keep `collection_interval` at 10 seconds.** Query samples are taken at this interval. With a longer one, more short queries are missed, and DB load, Locks and Active Queries are less detailed. Top queries are collected every 60 seconds by default, regardless of this setting.
 - **To monitor several instances**, add one receiver, one `resource` processor and one pair of pipelines for each, e.g., `mysql/orders` and `resource/orders`.
 - **Use TLS outside a trusted network.** `insecure: true` turns TLS off. See the [receiver documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/mysqlreceiver#readme) for the TLS settings.
 
@@ -178,67 +178,12 @@ SET @traceparent = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01';
 With a connection pool, run `SET @traceparent = NULL` before the connection goes back to the pool. Otherwise, the next request's queries get linked to the wrong trace.
 :::
 
-## Using Query Insights
-
-An instance has five tabs. **Metrics** shows connections, operations, slow queries, replication lag and other metrics. The other four make up Query Insights.
-
-### Top Queries
-
-The **DB load** chart shows the average number of sessions that were running a query. Use the selector in its title to split the load by wait type, wait event, query, database, user, client address or client driver. `CPU` means that the session was running and not waiting for anything. `lock` means that it was waiting for an InnoDB row lock.
-
-The table below it lists the queries with the highest load:
-
-| Column | Meaning |
-|---|---|
-| **% of load** | Share of the total execution time of the listed queries |
-| **Total time** | Execution time of all calls together, including the time spent waiting for locks |
-| **Calls** | Number of times the query ran |
-| **Avg latency** | Total time divided by calls |
-
-Above the table, choose which queries to include. The choice applies to the DB load chart too.
-
-- **Application queries** (default) leaves out the queries of the Collector, those on MySQL's own databases such as `performance_schema`, and those of the internal users of Amazon RDS and Google Cloud SQL.
-- **System queries** shows only those.
-- **All queries** shows both.
-
-Click on a query to open it in **Query Detail**.
-
-### Query Detail
-
-Shows one query. If you open the tab directly, it shows the application query with the highest load.
-
-- **Statistics and charts**: load, calls per minute, average latency, and rows returned and examined per call. Many more rows examined than returned usually means that an index is missing.
-- **Execution plan (estimated)**: the plan from `EXPLAIN`, as a tree or JSON. The query is not run for this, so rows and cost are estimates of the MySQL optimizer.
-- **Blocking**: queries that made this query wait for a row lock, and queries that waited for this one.
-- **Samples**: sessions that were running the query when the Collector took a sample. Click on a row for all its details.
-- **Slow executions**: the 10 longest runs among the samples.
-- **Called by**: the MySQL users that ran the query and the client driver they connected with, with their estimated number of executions and share of the sampled load.
-
-### Locks
-
-Shows which sessions were blocked and by whom, as a tree with the blocking session at the top. Select a snapshot to see the locks at that time. The snapshot with the most blocked sessions is shown first.
-
-A blocking session shows as **not sampled** if it was not running a query at that time. This happens when an application leaves a transaction open: the session is idle, but still holds its locks.
-
-### Active Queries
-
-Shows the sessions that were running a query in the latest snapshot of the selected time range, longest running first (up to 50).
-
-## Understanding the numbers
-
-- **Samples are snapshots.** Queries that start and finish between two samples are not in DB load, Samples or Slow executions, and can be missing from Called by. Top Queries counts them, since `performance_schema` records every call.
-- **% of load and DB load can differ.** Top Queries counts a query when it ends. A query that is still running is in DB load, but not in Top Queries.
-- **The first record of a query can have 0 calls.** The Collector needs two collections to calculate the change, so the number of calls can be a little low after a Collector start.
-- **Locks shows InnoDB row locks only.** Waits for table and metadata locks, e.g., an `ALTER TABLE` that waits for an open transaction, are not in it.
-- **"Other queries" in Top Queries** are queries that MySQL counted together, without their text. This happens when MySQL has reached the number of queries it keeps statistics for (`performance_schema_digests_size`).
-- **Averages only.** The Collector does not send percentiles, so P90 or P99 latency is not available.
-
 ## Troubleshooting
 
 | Problem | What to check |
 |---|---|
-| The instance is not in the list | The `metrics/mysql` pipeline and its `host.name`. |
-| "No query samples for this instance in the selected time range" | `db.server.query_sample` is enabled, and the `logs/mysql` pipeline sets the same `host.name` as the metrics pipeline. Queries were running at the time of a sample: short queries are often missed. |
+| The instance is not in the list | The `metrics/mysql` pipeline and its `mysql.instance.endpoint`. |
+| "No query samples for this instance in the selected time range" | `db.server.query_sample` is enabled, and the `logs/mysql` pipeline sets the same `mysql.instance.endpoint` as the metrics pipeline. The logs exporter sends both `Cube-Extra-Fields` and `Cube-Stream-Fields` headers exactly as in [step 3](#3-configure-the-opentelemetry-collector). Queries were running at the time of a sample: short queries are often missed. |
 | Top Queries is empty | `db.server.top_query` is enabled, and `SHOW VARIABLES LIKE 'performance_schema'` returns `ON`. |
 | "No plan captured" | The monitoring user has `SELECT` on the database, and the query text is not cut off (see [step 1](#1-configure-mysql)). Plans of `INSERT`, `UPDATE` and `DELETE` need write privileges, which we do not recommend granting. |
 | Collector logs show `command denied to user` | Harmless if it is about a query of your application. The Collector could not get the execution plan of that query. All other data is still sent. |
