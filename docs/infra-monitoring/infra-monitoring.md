@@ -417,6 +417,8 @@ service:
       ....
 ```
 
+To collect top queries, running queries, locks and execution plans as well, set up [MySQL Query Insights](query-insights/1_mysql-query-insights.md).
+
 For more configuration, refer [**MySQL**](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/mysqlreceiver#readme)
 
 ### Nginx
@@ -479,6 +481,8 @@ service:
         - postgresql
       ....
 ```
+
+To see top queries, database load, locks and execution plans as well, set up [PostgreSQL Query Insights](query-insights/2_postgresql-query-insights.md).
 
 For more configuration, refer [**PostgreSQL**](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/postgresqlreceiver#readme)
 
