@@ -97,6 +97,15 @@ database.url=
 # Note: A-Za-z0-9.-_ characters are safe for use in password. Other characters can cause problems.
 auth.database.url=
 
+# Client ID for Sign in with Amazon Cognito
+auth.oidc.cognito.client-id=
+
+# Client secret for Sign in with Amazon Cognito
+auth.oidc.cognito.client-secret=
+
+# Issuer URL for Amazon Cognito OIDC
+auth.oidc.cognito.issuer-url=
+
 # Client ID for Sign in with GitHub
 auth.oidc.github.client-id=
 
@@ -255,6 +264,9 @@ logs.archive.retention=2160h
 
 # Metrics retention period. Must be at least 24h.
 metrics.retention=720h
+
+# Session replay retention period. Must be at least 24h.
+replay.retention=168h
 
 # Traces retention period. Must be at least 24h.
 traces.retention=168h
@@ -462,6 +474,10 @@ collector.elastic.server-url=
 # [Deprecated] Use env-tag instead.
 #collector.env-tag=cube.environment
 
+# Comma separated list of allowed origins for CORS requests from Datadog browser RUM agent.
+# Examples: "https://*.domain.com", "*"
+collector.dd.cors.origins=*
+
 # New Relic Browser Application Monitoring host to additionally forward data to, e.g., bam.nr-data.net
 collector.nr.bam.forward.host=
 
@@ -555,6 +571,9 @@ metrics.treat-4xx-as-error=false
 
 # Metrics update interval. Must be between 5s and 1m.
 metrics.update-interval=30s
+
+# Whether to forward data received from Mobile New Relic agent to New Relic as well.
+mobile.nr.forwarder.enable=false
 
 # Replication factor assumed while querying.
 query.replication-factor=1
